@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+
+# Produits de compilation
+app/build/
+core/*.o
+core/libfmcore.a
+core/tests/test_core
+core/tests/*.dSYM/
+core/tests/tmp.*
+
+# Python
+__pycache__/
+
+# Fichiers de test : données de jeu volumineuses et sous droits, captures, partie personnelle.
+# À placer à la main (voir README).
+references/
+
+# Consignes de travail de l'assistant IA, propres à la copie de travail locale
+CLAUDE.md
+
+# Dépôt public : rien de ce qui est extrait de l'exécutable d'origine (images, formulaires, icône)
+ressources/
+
+# Outils qui décompressent ou exécutent l'exécutable d'origine (oracle d'analyse, usage local seulement).
+# Restent versionnés : les parseurs indépendants écrits d'après SPEC.md.
+outils/*
+!outils/fmdb.py
+!outils/fmwalk.py
+!outils/rating.py
+!outils/walk_gamedb.py
+
+# Archive d'étape, remplacée par le dépôt
+_archives/

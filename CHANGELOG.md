@@ -1,0 +1,36 @@
+# Journal des modifications
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation [SemVer](https://semver.org/lang/fr/).
+
+## [1.0.0] - 2026-11-12
+
+Première version de Mac Scout 2007, portage macOS de FM Genie Scout 2007.
+
+### Cœur (`core/`, C99)
+
+- Lecture du conteneur de sauvegarde `.fm` et de `game_db.dat` (format 0x0430) : clubs, nations, devises, équipes, stades, personnes, attributs, contrats.
+- Lecture de `lang_db.dat` : noms de clubs et de nations traduits, repli sur l'anglais.
+- Notes des joueurs (11 notes générales, notes par poste) et poids `.rtn` (chargement, enregistrement, valeurs par défaut).
+- Notes du staff (6 métiers) et étoiles d'entraînement.
+- Shortlists FM `.slf` (lecture et écriture) et conversion des montants dans la devise choisie.
+- 182 tests sur les valeurs relevées dans l'application d'origine ; compilation vérifiée avec clang et gcc, sous ASan et UBSan.
+
+### Application (`app/`, AppKit, OS X 10.11+)
+
+- Fenêtre principale : listes Joueurs, Staff et Clubs, tri, colonnes masquables et mémorisées, recherche par nom, barre d'état.
+- Fiches joueur (profil, transfert, postes et notes), staff (profil et étoiles, attributs cachés, notes) et club (informations, finances et maillots, accès à l'effectif).
+- Recherche avancée pour chaque liste, dont le critère « Club contient ».
+- Ma shortlist (ajout, retrait, affichage seul), ouverture, import et enregistrement de `.slf`, enregistrement d'un résultat de recherche en shortlist.
+- Comparaison de deux joueurs côte à côte.
+- Export de la liste affichée en CSV, TXT et HTML.
+- Éditeur de notes des joueurs et préférences (dossier des sauvegardes, `lang_db.dat` et langue des noms, devise).
+
+### Distribution
+
+- Archive téléchargeable `dist/MacScout2007-1.0.zip` (binaire universel Intel + Apple Silicon, signature ad hoc), produite par `make dist`.
+
+### Documentation
+
+- `SPEC.md` : formats décodés (annexe A sur `game_db.dat`), règles de calcul vérifiées, écarts restants.
+- `README.md` : téléchargement, compilation, tests, utilisation, méthode et droits.
+- Licence MIT (`LICENSE`).
