@@ -51,14 +51,14 @@ static NSImage *Icon(NSString *ident)
             [p closePath];
         };
     else if ([ident isEqualToString:@"reload"])
-        draw = ^(NSBezierPath *p) { /* flèche circulaire : arc de 290°, ouvert en haut à droite */
-            const double end = 60 * M_PI / 180, r = 6;
+        draw = ^(NSBezierPath *p) { /* flèche circulaire dans le sens horaire : arc de 300°, pointe en haut */
+            const double end = 105 * M_PI / 180, r = 6;
             NSPoint e = NSMakePoint(9 + r * cos(end), 9 + r * sin(end));
-            double t = end + M_PI / 2; /* tangente dans le sens antihoraire, sens du tracé */
-            [p appendBezierPathWithArcWithCenter:NSMakePoint(9, 9) radius:r startAngle:130 endAngle:60 clockwise:NO];
-            [p moveToPoint:NSMakePoint(e.x - 3.2 * cos(t - 0.6), e.y - 3.2 * sin(t - 0.6))];
+            double t = end - M_PI / 2 + 0.3; /* direction moyenne de l'arc sur la longueur de la pointe */
+            [p appendBezierPathWithArcWithCenter:NSMakePoint(9, 9) radius:r startAngle:45 endAngle:105 clockwise:YES];
+            [p moveToPoint:NSMakePoint(e.x - 3.5 * cos(t - 0.65), e.y - 3.5 * sin(t - 0.65))];
             [p lineToPoint:e];
-            [p lineToPoint:NSMakePoint(e.x - 3.2 * cos(t + 0.6), e.y - 3.2 * sin(t + 0.6))];
+            [p lineToPoint:NSMakePoint(e.x - 3.5 * cos(t + 0.65), e.y - 3.5 * sin(t + 0.65))];
         };
     else if ([ident isEqualToString:@"export"] || [ident isEqualToString:@"saveSL"])
         draw = ^(NSBezierPath *p) { /* bac et flèche vers le haut */
@@ -111,6 +111,16 @@ static NSImage *Icon(NSString *ident)
             }
             [p closePath];
         };
+    else if ([ident isEqualToString:@"myClub"])
+        draw = ^(NSBezierPath *p) { /* écusson */
+            [p moveToPoint:NSMakePoint(9, 2)];
+            [p curveToPoint:NSMakePoint(3, 11) controlPoint1:NSMakePoint(5, 4) controlPoint2:NSMakePoint(3, 7)];
+            [p lineToPoint:NSMakePoint(3, 15)];
+            [p lineToPoint:NSMakePoint(15, 15)];
+            [p lineToPoint:NSMakePoint(15, 11)];
+            [p curveToPoint:NSMakePoint(9, 2) controlPoint1:NSMakePoint(15, 7) controlPoint2:NSMakePoint(13, 4)];
+            [p closePath];
+        };
     else if ([ident isEqualToString:@"addSL"] || [ident isEqualToString:@"removeSL"]) {
         BOOL add = [ident isEqualToString:@"addSL"];
         draw = ^(NSBezierPath *p) { /* plus ou moins */
@@ -154,8 +164,9 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
     FMRowFilter _filter[LIST_COUNT];     /* résultat de la dernière recherche, nil : tout */
     SearchSheet *_sheets[LIST_COUNT];    /* gardées pour conserver les critères saisis */
     NSMutableOrderedSet *_shortlist;     /* « Ma shortlist » : UID, mémorisés dans les préférences */
-    BOOL _onlyShortlist;
-    NSButton *_shortlistButton, *_searchButton; /* boutons à deux états : enfoncés quand le filtre est actif */
+    BOOL _onlyShortlist, _onlyMyClub;    /* filtres exclusifs l'un de l'autre */
+    NSButton *_shortlistButton, *_myClubButton, *_searchButton; /* boutons à deux états : enfoncés quand le filtre est actif */
+    NSToolbarItem *_myClubItem; /* son libellé suit l'état du bouton */
     int _list;
     NSSegmentedControl *_selector;
     NSSearchField *_search;
@@ -185,6 +196,8 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
                                                  name:FMCompareWithSelectionNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(showSquad:)
                                                  name:FMShowSquadNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(setMyClub:)
+                                                 name:FMSetMyClubNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(rtnChanged:)
                                                  name:FMRtnChangedNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(prefsChanged:)
@@ -243,7 +256,7 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
     _search.action = @selector(filter:);
     [_search.cell setPlaceholderString:@"Recherche par nom"];
     /* identifiant changé : la disposition enregistrée par l'ancienne barre est ignorée */
-    tb = [[NSToolbar alloc] initWithIdentifier:@"main3"];
+    tb = [[NSToolbar alloc] initWithIdentifier:@"main4"];
     tb.delegate = self;
     if (@available(macOS 10.14, *)) /* sélecteur au milieu de la fenêtre ; sous 10.11, les espaces flexibles suffisent */
         tb.centeredItemIdentifier = @"lists";
@@ -361,9 +374,11 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
 
     [rows removeAllObjects];
     FMRowFilter f = _filter[list];
+    int32_t club = _onlyMyClub ? [self myClub] : -1;
     for (NSDictionary *r in [self allRows:list])
         if ((!q.length || [r[@"name"] rangeOfString:q options:NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch].location != NSNotFound) &&
-            (!f || f(r)) && (!_onlyShortlist || list == LIST_CLUBS || [_shortlist containsObject:r[@"uid"]]))
+            (!f || f(r)) && (!_onlyShortlist || list == LIST_CLUBS || [_shortlist containsObject:r[@"uid"]]) &&
+            (club < 0 || (list == LIST_CLUBS ? [r[@"idx"] intValue] == club : [self person:r inClub:club])))
             [rows addObject:r];
     [rows sortUsingDescriptors:_tables[list].sortDescriptors];
     [_tables[list] reloadData];
@@ -377,11 +392,15 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
 
 - (void)updateStatus
 {
-    BOOL sl = _onlyShortlist && _list != LIST_CLUBS, found = _filter[_list] != nil;
-    NSString *mode = sl && found ? @"ma shortlist, filtrée par la recherche"
-                   : sl ? @"ma shortlist" : found ? @"résultat de recherche" : @"tous";
+    int32_t club = [self myClub];
+    BOOL sl = _onlyShortlist && _list != LIST_CLUBS, mc = _onlyMyClub && club >= 0, found = _filter[_list] != nil;
+    NSString *base = sl ? @"ma shortlist" : mc ? [@"mon club, " stringByAppendingString:[FMData string:_data.db->clubs[club].name]] : nil;
+    NSString *mode = base && found ? [base stringByAppendingString:@", filtrée par la recherche"]
+                   : base ? base : found ? @"résultat de recherche" : @"tous";
 
     _shortlistButton.state = sl ? NSOnState : NSOffState;
+    _myClubButton.state = mc ? NSOnState : NSOffState;
+    _myClubButton.enabled = _myClubItem.enabled = club >= 0; /* grisé tant qu'aucun club de la partie n'est défini comme mon club */
     _searchButton.state = found ? NSOnState : NSOffState;
     if (!_data)
         return;
@@ -564,19 +583,24 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
 }
 
 /* Joueurs et staff d'un club : sous contrat avec lui ou employés par une de ses équipes */
+- (BOOL)person:(NSDictionary *)r inClub:(int32_t)club
+{
+    const fm_person *p = &_data.db->people[[r[@"idx"] unsignedLongValue]];
+    return p->club == club || p->employer_club == club;
+}
+
 - (void)showSquad:(NSNotification *)n
 {
     int32_t club = [n.userInfo[@"club"] intValue];
-    fm_db *db = _data.db;
     FMRowFilter f = ^BOOL(NSDictionary *r) {
-        const fm_person *p = &db->people[[r[@"idx"] unsignedLongValue]];
-        return p->club == club || p->employer_club == club;
+        return [self person:r inClub:club];
     };
     if (!_data)
         return;
     _filter[LIST_PLAYERS] = f;
     _filter[LIST_STAFF] = f;
     _onlyShortlist = NO;
+    _onlyMyClub = NO;
     _search.stringValue = @"";
     [self refresh:LIST_STAFF];
     [self showListIndex:LIST_PLAYERS];
@@ -644,10 +668,48 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
 - (IBAction)toggleShortlist:(id)sender
 {
     _onlyShortlist = !_onlyShortlist;
+    if (_onlyShortlist)
+        _onlyMyClub = NO;
     if (_onlyShortlist && _list == LIST_CLUBS)
         [self showListIndex:LIST_PLAYERS];
     [self refresh:LIST_PLAYERS];
     [self refresh:LIST_STAFF];
+}
+
+/* ---- Mon club : UID mémorisé dans les préférences ---- */
+
+/* Indice du club dans la partie chargée, -1 si aucun ou absent de la partie */
+- (int32_t)myClub
+{
+    NSInteger uid = [[NSUserDefaults standardUserDefaults] integerForKey:@"myClub"];
+    size_t i;
+    for (i = 0; uid && _data && i < _data.db->n_clubs; i++)
+        if (_data.db->clubs[i].uid == (uint32_t)uid)
+            return (int32_t)i;
+    return -1;
+}
+
+- (void)setMyClub:(NSNotification *)n
+{
+    [[NSUserDefaults standardUserDefaults] setObject:n.userInfo[@"uid"] forKey:@"myClub"];
+    [self refreshAll];
+}
+
+- (void)refreshAll
+{
+    int k;
+    for (k = 0; k < LIST_COUNT; k++)
+        [self refresh:k];
+}
+
+- (IBAction)toggleMyClub:(id)sender
+{
+    if ([self myClub] < 0)
+        return;
+    _onlyMyClub = !_onlyMyClub;
+    if (_onlyMyClub)
+        _onlyShortlist = NO;
+    [self refreshAll];
 }
 
 /* replace : ouvrir (remplace ma shortlist) ; sinon importer (ajoute) */
@@ -896,7 +958,12 @@ static NSString *HTMLEscape(NSString *s)
 {
     _filter[_list] = nil;
     _search.stringValue = @"";
-    [self refresh:_list];
+    if (_onlyMyClub || _onlyShortlist) { /* filtres communs à toutes les listes */
+        _onlyMyClub = NO;
+        _onlyShortlist = NO;
+        [self refreshAll];
+    } else
+        [self refresh:_list];
 }
 
 - (NSWindow *)openSearchSheet
@@ -924,7 +991,7 @@ static NSString *HTMLEscape(NSString *s)
     if (item.action == @selector(clearShortlist:) || item.action == @selector(saveShortlist:))
         return _shortlist.count > 0;
     if (item.action == @selector(showAll:))
-        return _filter[_list] != nil || _search.stringValue.length;
+        return _filter[_list] != nil || _search.stringValue.length || _onlyMyClub || _onlyShortlist;
     if (item.action == @selector(showList:))
         item.state = item.tag == _list ? NSOnState : NSOffState;
     return YES;
@@ -934,14 +1001,14 @@ static NSString *HTMLEscape(NSString *s)
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)tb
 {
-    /* fichier et comparaison à gauche du sélecteur, filtres et shortlist à droite : 4 boutons de chaque côté */
+    /* fichier et comparaison à gauche du sélecteur, filtres, mon club et shortlist à droite */
     return @[ NSToolbarFlexibleSpaceItemIdentifier, @"open", @"reload", @"export", @"compare", @"lists", @"advanced", @"showAll",
-              @"onlySL", @"addSL", NSToolbarFlexibleSpaceItemIdentifier, @"search" ];
+              @"myClub", @"onlySL", @"addSL", NSToolbarFlexibleSpaceItemIdentifier, @"search" ];
 }
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)tb
 {
-    return @[ @"open", @"reload", @"lists", @"advanced", @"showAll", @"search", @"export", @"onlySL", @"addSL", @"removeSL",
+    return @[ @"open", @"reload", @"lists", @"advanced", @"showAll", @"search", @"export", @"myClub", @"onlySL", @"addSL", @"removeSL",
               @"compare", @"openSL", @"importSL", @"saveSL", NSToolbarFlexibleSpaceItemIdentifier, NSToolbarSpaceItemIdentifier ];
 }
 
@@ -970,6 +1037,15 @@ static NSString *HTMLEscape(NSString *s)
         _shortlistButton = [self toggleButton:NSImageNameBookmarksTemplate action:@selector(toggleShortlist:)];
         it.view = _shortlistButton;
         it.minSize = it.maxSize = _shortlistButton.frame.size;
+    } else if ([ident isEqualToString:@"myClub"]) {
+        it.label = @"Mon club";
+        it.toolTip = @"Afficher seulement mon club, ses joueurs ou son staff (à définir depuis la fiche d'un club) ; bouton enfoncé : mon club affiché";
+        _myClubButton = [self toggleButton:NSImageNameHomeTemplate action:@selector(toggleMyClub:)];
+        it.view = _myClubButton;
+        it.autovalidates = NO; /* état géré par updateStatus, comme le bouton */
+        it.enabled = _myClubButton.enabled = [self myClub] >= 0;
+        _myClubItem = it;
+        it.minSize = it.maxSize = _myClubButton.frame.size;
     } else if ([ident isEqualToString:@"addSL"]) {
         it.label = @"Ajouter";
         it.toolTip = @"Ajouter la sélection à ma shortlist (⌘D)";

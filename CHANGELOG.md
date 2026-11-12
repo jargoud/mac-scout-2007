@@ -2,6 +2,21 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.0] - 2026-11-12
+
+### Ajouté
+
+- Fiche club : bouton « Définir comme mon club » (club mémorisé par son UID dans les préférences).
+- Barre d'outils : filtre « Mon club », à gauche de « Ma shortlist », qui n'affiche que les joueurs, le staff ou la ligne de mon club ; grisé tant qu'aucun club de la partie chargée n'est défini. Les deux filtres s'excluent ; « Tout afficher » retire aussi le filtre « Mon club ».
+
+### Modifié
+
+- « Tout afficher » retire aussi le filtre « Ma shortlist ».
+
+### Corrigé
+
+- Icône « Recharger » redessinée : la pointe de la flèche était décalée.
+
 ## [1.0.0] - 2026-11-12
 
 Première version de Mac Scout 2007, portage macOS de FM Genie Scout 2007.

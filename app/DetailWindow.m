@@ -4,6 +4,7 @@
 NSString *const FMAddToShortlistNotification = @"FMAddToShortlist";
 NSString *const FMCompareWithSelectionNotification = @"FMCompareWithSelection";
 NSString *const FMShowSquadNotification = @"FMShowSquad";
+NSString *const FMSetMyClubNotification = @"FMSetMyClub";
 
 BOOL FMSnapshotWindow(NSWindow *w, NSString *pngPath)
 {
@@ -342,6 +343,12 @@ static NSString *const StaffNames[FM_ST_COUNT] = { @"Manager", @"Adjoint", @"Ent
                                                       userInfo:@{ @"club" : @(_club) }];
 }
 
+- (void)setMyClub:(id)sender
+{
+    [[NSNotificationCenter defaultCenter] postNotificationName:FMSetMyClubNotification object:self
+                                                      userInfo:@{ @"uid" : @(_data.db->clubs[_club].uid) }];
+}
+
 - (void)selectTab:(NSInteger)tab
 {
     if (tab >= 0 && tab < _tabs.numberOfTabViewItems)
@@ -670,7 +677,8 @@ static NSArray *StaffRows(const fm_person *p, const uint8_t *offs, NSString *con
                                  Row(@"Différence", c->has_finances ? [[data moneyString:c->wage_budget - wages] stringByAppendingString:@" / semaine"] : @"–") ]),
                              Section(@"Maillots", kits) ] ], 600) ]
                      ]
-                  buttons:@[ @[ @"Voir l'effectif et le staff", @"showSquad:" ] ]];
+                  buttons:@[ @[ @"Voir l'effectif et le staff", @"showSquad:" ],
+                            @[ @"Définir comme mon club", @"setMyClub:" ] ]];
 }
 
 @end

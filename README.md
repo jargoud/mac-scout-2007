@@ -8,7 +8,7 @@ Réécriture libre pour macOS de FM Genie Scout 2007 (outil Windows de 2007) : l
 
 ## Télécharger
 
-Application prête à l'emploi (Intel et Apple Silicon, OS X 10.11 et plus) : [dist/MacScout2007-1.0.zip](dist/MacScout2007-1.0.zip).
+Application prête à l'emploi (Intel et Apple Silicon, OS X 10.11 et plus) : [dist/MacScout2007-1.1.zip](dist/MacScout2007-1.1.zip).
 
 1. Décompresser l'archive et placer `MacScout2007.app` dans Applications.
 2. Première ouverture : clic droit > Ouvrir, puis confirmer. L'application n'est pas signée par un compte développeur Apple (signature ad hoc).
@@ -50,7 +50,8 @@ Les tests comparent le cœur aux valeurs relevées dans l'application d'origine,
 3. Listes Joueurs, Staff, Clubs (⌘1 à ⌘3), tri par colonne, clic droit sur l'en-tête pour choisir les colonnes, double-clic pour la fiche.
 4. Recherche avancée (⇧⌘F), « Tout afficher » pour retirer le filtre.
 5. Menu Shortlist : ma shortlist, ouverture, import et enregistrement de fichiers `.slf` FM.
-6. Fichier > Exporter la liste (⌘E) en CSV, TXT ou HTML ; Éditeur de notes des joueurs (⇧⌘N) pour régler les poids `.rtn`.
+6. Mon club : sur la fiche d'un club, « Définir comme mon club », puis bouton « Mon club » de la barre d'outils pour n'afficher que ses joueurs, son staff ou sa ligne dans la liste Clubs (bouton grisé tant qu'aucun club n'est défini).
+7. Fichier > Exporter la liste (⌘E) en CSV, TXT ou HTML ; Éditeur de notes des joueurs (⇧⌘N) pour régler les poids `.rtn`.
 
 ## Organisation
 

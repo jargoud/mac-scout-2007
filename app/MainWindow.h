@@ -14,6 +14,7 @@
 - (IBAction)removeFromShortlist:(id)sender;
 - (IBAction)clearShortlist:(id)sender;
 - (IBAction)toggleShortlist:(id)sender;
+- (IBAction)toggleMyClub:(id)sender;
 - (IBAction)openShortlist:(id)sender;
 - (IBAction)importShortlist:(id)sender;
 - (IBAction)saveShortlist:(id)sender;

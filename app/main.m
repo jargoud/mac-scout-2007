@@ -147,6 +147,9 @@ static NSMenu *Submenu(NSMenu *bar, NSString *title)
                 /* -shortlistFile <slf> : ouvre la shortlist et n'affiche qu'elle ; -export <fichier> ; -compare "uidA,uidB" */
                 if ([def stringForKey:@"shortlistFile"] && [self->_main readShortlist:[def stringForKey:@"shortlistFile"] replace:YES])
                     [self->_main toggleShortlist:nil];
+                /* -myClub <UID> -onlyMyClub YES : n'affiche que mon club */
+                if ([def boolForKey:@"onlyMyClub"])
+                    [self->_main toggleMyClub:nil];
                 if ([def stringForKey:@"export"])
                     [self->_main exportTo:[def stringForKey:@"export"]];
                 /* -window ratings|prefs : capture de l'éditeur de notes ou des préférences */

@@ -15,6 +15,8 @@ extern NSString *const FMAddToShortlistNotification;
 extern NSString *const FMCompareWithSelectionNotification;
 /* Fiche club → fenêtre principale : afficher joueurs et staff du club (userInfo : "club") */
 extern NSString *const FMShowSquadNotification;
+/* Fiche club → fenêtre principale : définir le club comme mon club (userInfo : "uid") */
+extern NSString *const FMSetMyClubNotification;
 
 /* Rend une fenêtre entière (barre d'outils comprise) en PNG. */
 BOOL FMSnapshotWindow(NSWindow *w, NSString *pngPath);
