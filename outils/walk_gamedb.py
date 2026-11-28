@@ -1,11 +1,12 @@
 """Independent walker for FM2007 game_db.dat (format 0x0430).
 
-Written only from spec_gamedb.md (no emulator, no disassembly).
-Usage: python walk.py [path/to/game_db.dat]
+Written only from SPEC.md, appendix A (no emulator, no disassembly).
+Usage: python3 walk_gamedb.py path/to/game_db.dat
 """
-import struct, sys, os
+import struct, sys
 
-PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'save', 'game_db.dat')
+if len(sys.argv) != 2: sys.exit('usage: python3 walk_gamedb.py path/to/game_db.dat')
+PATH = sys.argv[1]
 B = open(PATH, 'rb').read()
 VER = 0x430
 

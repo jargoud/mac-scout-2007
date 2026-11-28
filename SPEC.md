@@ -1,6 +1,6 @@
 # FM Genie Scout 2007 : spécification de portage macOS
 
-Statut : **étapes 1 à 3 terminées**. Choix technique : C99 (`core/`) + Objective-C/AppKit (`app/`), cible OS X 10.11 (voir `CLAUDE.md`). Format complet de `game_db.dat` : annexe A (12/11).
+Statut : **étapes 1 à 3 terminées**. Choix technique : C99 (`core/`) + Objective-C/AppKit (`app/`), cible OS X 10.11. Format complet de `game_db.dat` : annexe A (12/11).
 Ce document sert de référence pour la réécriture. Il sera complété au fil de l'analyse.
 
 ## 1. Identification
@@ -376,7 +376,7 @@ Vérifié sur `references/shortlist.slf` (nom « jdjd ») : 4 929 octets = 0x12 
   Ces deux fonctions pourront être ajoutées plus tard.
 - **Écarté :** modifier le niveau ou le potentiel d'un joueur. Cette fonction n'existe pas dans l'original.
 - **Interface :** composants natifs macOS (AppKit), sans reproduire le skin. Les images de skin ne seront pas utilisées. On peut garder les drapeaux et les icônes de poste.
-- **Cible :** Mac Intel, OS X 10.11 El Capitan ou plus récent (aligné sur `CLAUDE.md`, 12/11).
+- **Cible :** Mac Intel, OS X 10.11 El Capitan ou plus récent.
 
 ## 3ter. Spécification fonctionnelle simplifiée (validée le 07/11)
 
@@ -434,12 +434,7 @@ Les images (skin, drapeaux, maillots), les formulaires et l'icône de l'original
 
 ## 5. Outils (`outils/`)
 
-Les outils d'analyse de l'exécutable d'origine (décompression, inventaire des classes, traçage) sont restés locaux et ne sont pas publiés. Le dépôt contient seulement des parseurs Python indépendants, écrits d'après ce document :
-
-- `walk_gamedb.py` : parcours complet de `game_db.dat` selon l'annexe A, avec contrôle des fins de tables ;
-- `fmwalk.py` : parcours du conteneur `.fm` (§ 3.5) ;
-- `fmdb.py` : lecture de `lang_db.dat` (§ 3.9) ;
-- `rating.py` : calcul des notes des joueurs (§ 3.7).
+Les outils d'analyse de l'exécutable d'origine (décompression, inventaire des classes, traçage) sont restés locaux et ne sont pas publiés. Le dépôt contient seulement `walk_gamedb.py`, parseur Python indépendant écrit d'après ce document : parcours complet de `game_db.dat` selon l'annexe A, avec contrôle des fins de tables.
 
 ## 6. Annexe A : `game_db.dat` champ par champ
 

@@ -59,7 +59,7 @@ Les tests comparent le cœur aux valeurs relevées dans l'application d'origine,
 core/        lecture du conteneur .fm, de game_db.dat, de lang_db.dat, notes, .rtn, .slf (C99)
 core/tests/  tests du cœur (sauvegarde de référence non fournie)
 app/         application AppKit (Objective-C), Makefile et Info.plist
-outils/      parseurs Python de vérification, écrits d'après SPEC.md (walk_gamedb.py parcourt tout game_db.dat)
+outils/      walk_gamedb.py : parcours de vérification de game_db.dat, écrit d'après SPEC.md
 dist/        archives téléchargeables de l'application
 ```
 

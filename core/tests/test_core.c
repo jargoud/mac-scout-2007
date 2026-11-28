@@ -1,4 +1,4 @@
-/* Tests du cœur sur les fichiers de references/ (valeurs : CLAUDE.md). */
+/* Tests du cœur sur les fichiers de references/ (valeurs attendues relevées dans le jeu). */
 #include "../fmcore.h"
 
 #include <stdio.h>
@@ -160,7 +160,7 @@ static void test_gamedb(void)
         CHECK(rico->club >= 0 && rico->club == rico->employer_club);
         CHECK(rico->club == 389 && str_eq(db->clubs[389].name, "NEC Nijmegen") && str_eq(db->clubs[389].short_name, "NEC"));
         CHECK(memcmp(rico->personality, rico_pd, 8) == 0);
-        CHECK(rico->attr[0x4C - 0x1E] == 65); /* agilité : 13 affiché (CLAUDE.md) */
+        CHECK(rico->attr[0x4C - 0x1E] == 65); /* agilité : 13 affiché dans le jeu */
         CHECK(rico->pos[FM_POS_GK] == 20);
         for (k = 1; k < FM_POS_COUNT; k++)
             CHECK(rico->pos[k] == 1);

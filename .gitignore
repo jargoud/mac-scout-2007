@@ -23,12 +23,6 @@ CLAUDE.md
 ressources/
 
 # Outils qui décompressent ou exécutent l'exécutable d'origine (oracle d'analyse, usage local seulement).
-# Restent versionnés : les parseurs indépendants écrits d'après SPEC.md.
+# Reste versionné : le parseur indépendant écrit d'après SPEC.md.
 outils/*
-!outils/fmdb.py
-!outils/fmwalk.py
-!outils/rating.py
 !outils/walk_gamedb.py
-
-# Archive d'étape, remplacée par le dépôt
-_archives/
