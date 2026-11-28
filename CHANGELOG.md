@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.1] - 2026-11-28
+
+### Corrigé
+
+- Shortlists `.slf` : le nom de la shortlist, stocké dans le fichier, est maintenant pris en compte. L'application ouvre les shortlists du jeu dont le nom ne fait pas 4 caractères (elles étaient refusées comme illisibles).
+- Shortlists `.slf` enregistrées : elles portent le nom du fichier (sans `.slf`) au lieu de « jdjd », reste du fichier d'analyse.
+
 ## [1.1.0] - 2026-11-12
 
 ### Ajouté

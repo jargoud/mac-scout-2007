@@ -6,30 +6,42 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* SPEC 3.12 : 02 01 "fls." uint16 1, 20 octets non interprétés, uint32 n à 0x1C, n UID, 1 octet 0.
- * À l'écriture, les 20 octets reprennent ceux de references/shortlist.slf. */
-static const uint8_t slf_head[0x1C] = {
+/* SPEC 3.12 : 02 01 "fls." uint16 1, 4 octets fixes, uint32 L à 0x0E, nom (L × UTF-16), uint16 0,
+ * uint32 n, n UID, 1 octet 0. */
+static const uint8_t slf_head[0x0E] = {
     0x02, 0x01, 'f', 'l', 's', '.', 0x01, 0x00,
-    0x00, 0x01, 0xC2, 0xA8, 0x8B, 0x00, 0x04, 0x00, 0x00, 0x00, 0x6A, 0x00,
-    0x64, 0x00, 0x6A, 0x00, 0x64, 0x00, 0x00, 0x00
+    0x00, 0x01, 0xC2, 0xA8, 0x8B, 0x00
 };
+
+static uint32_t le32(const uint8_t *p)
+{
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
 
 int fm_slf_load(const char *path, uint32_t **uids, size_t *n)
 {
     fm_bytes f;
-    uint32_t count, i;
+    uint32_t count, len, i;
+    size_t off;
     int err = fm_map(path, &f);
 
     *uids = NULL;
     *n = 0;
     if (err)
         return err;
-    if (f.n < 0x20 || memcmp(f.p, slf_head, 8) != 0) {
+    if (f.n < 0x12 || memcmp(f.p, slf_head, 8) != 0) {
         fm_unmap(&f);
         return FM_ERR_FORMAT;
     }
-    count = (uint32_t)f.p[0x1C] | (uint32_t)f.p[0x1D] << 8 | (uint32_t)f.p[0x1E] << 16 | (uint32_t)f.p[0x1F] << 24;
-    if (count > (f.n - 0x20) / 4) {
+    len = le32(f.p + 0x0E);
+    off = 0x12 + 2 * (size_t)len + 2; /* nombre de joueurs, après le nom */
+    if (len > (f.n - 0x12) / 2 || off + 4 > f.n) {
+        fm_unmap(&f);
+        return FM_ERR_FORMAT;
+    }
+    count = le32(f.p + off);
+    off += 4;
+    if (count > (f.n - off) / 4) {
         fm_unmap(&f);
         return FM_ERR_FORMAT;
     }
@@ -38,36 +50,36 @@ int fm_slf_load(const char *path, uint32_t **uids, size_t *n)
         fm_unmap(&f);
         return FM_ERR_IO;
     }
-    for (i = 0; i < count; i++) {
-        const uint8_t *p = f.p + 0x20 + 4 * (size_t)i;
-        (*uids)[i] = (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-    }
+    for (i = 0; i < count; i++)
+        (*uids)[i] = le32(f.p + off + 4 * (size_t)i);
     *n = count;
     fm_unmap(&f);
     return FM_OK;
 }
 
-int fm_slf_save(const char *path, const uint32_t *uids, size_t n)
+static int put32(FILE *f, uint32_t v)
+{
+    uint8_t b[4] = { (uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24) };
+    return fwrite(b, 1, 4, f) == 4;
+}
+
+int fm_slf_save(const char *path, const uint16_t *name, size_t len, const uint32_t *uids, size_t n)
 {
     FILE *f;
     size_t i;
     int ok;
-    uint8_t b[4];
 
-    if (n > 0xFFFFFFFFu)
+    if (n > 0xFFFFFFFFu || len > 0xFFFFFFFFu)
         return FM_ERR_FORMAT;
     f = fopen(path, "wb");
     if (!f)
         return FM_ERR_IO;
-    ok = fwrite(slf_head, 1, sizeof slf_head, f) == sizeof slf_head;
-    for (i = 0; i <= n && ok; i++) { /* i = 0 : le nombre, puis les UID */
-        uint32_t v = i == 0 ? (uint32_t)n : uids[i - 1];
-        b[0] = (uint8_t)v;
-        b[1] = (uint8_t)(v >> 8);
-        b[2] = (uint8_t)(v >> 16);
-        b[3] = (uint8_t)(v >> 24);
-        ok = fwrite(b, 1, 4, f) == 4;
-    }
+    ok = fwrite(slf_head, 1, sizeof slf_head, f) == sizeof slf_head && put32(f, (uint32_t)len);
+    for (i = 0; i < len && ok; i++)
+        ok = fputc(name[i] & 0xFF, f) != EOF && fputc(name[i] >> 8, f) != EOF;
+    ok = ok && fputc(0, f) != EOF && fputc(0, f) != EOF && put32(f, (uint32_t)n);
+    for (i = 0; i < n && ok; i++)
+        ok = put32(f, uids[i]);
     ok = ok && fputc(0, f) == 0;
     return fclose(f) == 0 && ok ? FM_OK : FM_ERR_IO;
 }

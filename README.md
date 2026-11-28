@@ -8,7 +8,7 @@ Réécriture libre pour macOS de FM Genie Scout 2007 (outil Windows de 2007) : l
 
 ## Télécharger
 
-Application prête à l'emploi (Intel et Apple Silicon, OS X 10.11 et plus) : [dist/MacScout2007-1.1.zip](dist/MacScout2007-1.1.zip).
+Application prête à l'emploi (Intel et Apple Silicon, OS X 10.11 et plus) : [dist/MacScout2007-1.1.1.zip](dist/MacScout2007-1.1.1.zip).
 
 1. Décompresser l'archive et placer `MacScout2007.app` dans Applications.
 2. Première ouverture : clic droit > Ouvrir, puis confirmer. L'application n'est pas signée par un compte développeur Apple (signature ad hoc).

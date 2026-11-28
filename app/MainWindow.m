@@ -762,12 +762,19 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
     [p beginSheetModalForWindow:self.window completionHandler:^(NSInteger r) {
         NSUInteger i, n = list.count;
         uint32_t *uids;
+        NSString *title = p.URL.lastPathComponent.stringByDeletingPathExtension; /* nom affiché par le jeu */
+        unichar *chars;
+        int err;
         if (r != NSFileHandlingPanelOKButton)
             return;
         uids = malloc((n ? n : 1) * sizeof *uids);
         for (i = 0; i < n; i++)
             uids[i] = [list[i] unsignedIntValue];
-        if (fm_slf_save(p.URL.path.fileSystemRepresentation, uids, n) != FM_OK)
+        chars = malloc((title.length ? title.length : 1) * sizeof *chars);
+        [title getCharacters:chars range:NSMakeRange(0, title.length)];
+        err = fm_slf_save(p.URL.path.fileSystemRepresentation, chars, title.length, uids, n);
+        free(chars);
+        if (err != FM_OK)
             NSBeep();
         free(uids);
     }];

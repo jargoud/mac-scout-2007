@@ -356,6 +356,7 @@ static void test_shortlist_money(void)
     int err;
     fm_db *db;
     fm_bytes orig, copy;
+    static const uint16_t jdjd[] = { 'j', 'd', 'j', 'd' }; /* nom contenu dans references/shortlist.slf */
 
     /* shortlist.slf : 1 224 UID, dont 1 222 joueurs présents dans Espagne.fm */
     CHECK(fm_slf_load(ref("shortlist.slf"), &uids, &n) == FM_OK && n == 1224);
@@ -368,7 +369,7 @@ static void test_shortlist_money(void)
         CHECK(found == 1222);
     }
     /* Enregistrement : identique octet pour octet au fichier d'origine */
-    CHECK(fm_slf_save("tests/tmp.slf", uids, n) == FM_OK);
+    CHECK(fm_slf_save("tests/tmp.slf", jdjd, 4, uids, n) == FM_OK);
     CHECK(fm_slf_load("tests/tmp.slf", &back, &nb) == FM_OK && nb == n && memcmp(back, uids, n * 4) == 0);
     if (fm_map(ref("shortlist.slf"), &orig) == FM_OK) {
         if (fm_map("tests/tmp.slf", &copy) == FM_OK) {
@@ -382,6 +383,18 @@ static void test_shortlist_money(void)
     free(back);
     CHECK(fm_slf_load(ref("lang_db.dat"), &uids, &n) == FM_ERR_FORMAT);
     free(uids);
+    /* Nom de longueur quelconque : le nombre de joueurs suit le nom */
+    {
+        static const uint16_t dd[] = { 'd', 'd' };
+        static const uint32_t two[] = { 7, 0xFFFFFFFFu };
+        CHECK(fm_slf_save("tests/tmp.slf", dd, 2, two, 2) == FM_OK);
+        CHECK(fm_slf_load("tests/tmp.slf", &uids, &n) == FM_OK && n == 2 && uids[0] == 7 && uids[1] == 0xFFFFFFFFu);
+        free(uids);
+        CHECK(fm_slf_save("tests/tmp.slf", NULL, 0, two, 0) == FM_OK);
+        CHECK(fm_slf_load("tests/tmp.slf", &uids, &n) == FM_OK && n == 0);
+        free(uids);
+        remove("tests/tmp.slf");
+    }
 
     /* Montants (SPEC 3.10), euro de la sauvegarde */
     if (db) {

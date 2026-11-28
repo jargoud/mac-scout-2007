@@ -354,13 +354,16 @@ Affichage : nombre d'étoiles arrondi à l'entier, de 0 à 5. Pour le manager hu
 
 ```
 off 0     02 01 "fls." uint16 1
-off 8     20 octets d'en-tête non interprétés (recopiés tels quels à l'écriture)
-off 0x1C  uint32 n
-off 0x20  n × uint32 UID
+off 8     00 01 C2 A8 8B 00 (fixes, recopiés tels quels à l'écriture)
+off 0x0E  uint32 L
+off 0x12  L × UTF-16 LE : nom de la shortlist affiché par le jeu
+puis      uint16 0
+puis      uint32 n
+puis      n × uint32 UID
 puis      1 octet 0
 ```
 
-Vérifié sur `references/shortlist.slf` : 4 929 octets = 0x20 + 1 224 × 4 + 1.
+Vérifié sur `references/shortlist.slf` (nom « jdjd ») : 4 929 octets = 0x12 + 4 × 2 + 2 + 4 + 1 224 × 4 + 1, et sur des shortlists du jeu nommées « alll » et « dd » (28/11). L'application écrit comme nom celui du fichier, sans `.slf`.
 
 ## 3bis. Décisions de périmètre (validées par l'utilisateur)
 

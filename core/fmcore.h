@@ -190,7 +190,8 @@ void fm_staff_stars(const fm_person *p, uint8_t out[FM_STAR_COUNT]);
 
 /* *uids est alloué par malloc ; à libérer par l'appelant avec free. */
 int fm_slf_load(const char *path, uint32_t **uids, size_t *n);
-int fm_slf_save(const char *path, const uint32_t *uids, size_t n);
+/* name : nom de la shortlist affiché par le jeu, len unités UTF-16 (sans zéro final). */
+int fm_slf_save(const char *path, const uint16_t *name, size_t len, const uint32_t *uids, size_t n);
 
 /* ---- Montants (SPEC 3.10) ---- */
 
