@@ -49,7 +49,7 @@ Première version de Mac Scout 2007, portage macOS de FM Genie Scout 2007.
 
 ### Distribution
 
-- Archive téléchargeable `dist/MacScout2007-1.0.zip` (binaire universel Intel + Apple Silicon, signature ad hoc), produite par `make dist`.
+- Archive `MacScout2007-1.0.zip` (binaire universel Intel + Apple Silicon, signature ad hoc), produite par `make dist` et publiée en pièce jointe de la release GitHub.
 
 ### Documentation
 

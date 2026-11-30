@@ -26,3 +26,6 @@ ressources/
 # Reste versionné : le parseur indépendant écrit d'après SPEC.md.
 outils/*
 !outils/walk_gamedb.py
+
+# Archives de distribution : publiées en pièces jointes des releases GitHub
+dist/

@@ -8,7 +8,7 @@ Réécriture libre pour macOS de FM Genie Scout 2007 (outil Windows de 2007) : l
 
 ## Télécharger
 
-Application prête à l'emploi (Intel et Apple Silicon, OS X 10.11 et plus) : [dist/MacScout2007-1.1.1.zip](dist/MacScout2007-1.1.1.zip).
+Application prête à l'emploi (Intel et Apple Silicon, OS X 10.11 et plus) : [dernière release GitHub](https://github.com/jargoud/mac-scout-2007/releases/latest).
 
 1. Décompresser l'archive et placer `MacScout2007.app` dans Applications.
 2. Première ouverture : clic droit > Ouvrir, puis confirmer. L'application n'est pas signée par un compte développeur Apple (signature ad hoc).
@@ -32,6 +32,13 @@ Archive de distribution (binaire universel Intel + Apple Silicon, dans `dist/`) 
 ```bash
 cd app
 make dist
+```
+
+Publier une version : tag, puis release GitHub avec l'archive en pièce jointe (`dist/` n'est pas versionné).
+
+```bash
+git tag X.Y.Z && git push origin X.Y.Z
+gh release create X.Y.Z dist/MacScout2007-X.Y.Z.zip --title X.Y.Z --notes-file notes.md
 ```
 
 ## Tests du cœur
@@ -60,7 +67,7 @@ core/        lecture du conteneur .fm, de game_db.dat, de lang_db.dat, notes, .r
 core/tests/  tests du cœur (sauvegarde de référence non fournie)
 app/         application AppKit (Objective-C), Makefile et Info.plist
 outils/      walk_gamedb.py : parcours de vérification de game_db.dat, écrit d'après SPEC.md
-dist/        archives téléchargeables de l'application
+dist/        archives générées par make dist (non versionnées, publiées en releases GitHub)
 ```
 
 ## Méthode et droits
