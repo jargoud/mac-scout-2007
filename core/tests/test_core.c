@@ -419,7 +419,9 @@ static void test_shortlist_money(void)
         CHECK(found == 1222);
     }
     /* Enregistrement : identique octet pour octet au fichier d'origine */
-    CHECK(fm_slf_save("tests/tmp.slf", jdjd, 4, uids, n) == FM_OK);
+    /* Identifiant de la partie (game_info.dat), repris dans l'en-tête des shortlists du jeu */
+    CHECK(db && db->game_id == 0x008BA8C2u);
+    CHECK(fm_slf_save("tests/tmp.slf", 0x008BA8C2u, jdjd, 4, uids, n) == FM_OK);
     CHECK(fm_slf_load("tests/tmp.slf", &back, &nb) == FM_OK && nb == n && memcmp(back, uids, n * 4) == 0);
     if (fm_map(ref("shortlist.slf"), &orig) == FM_OK) {
         if (fm_map("tests/tmp.slf", &copy) == FM_OK) {
@@ -437,10 +439,10 @@ static void test_shortlist_money(void)
     {
         static const uint16_t dd[] = { 'd', 'd' };
         static const uint32_t two[] = { 7, 0xFFFFFFFFu };
-        CHECK(fm_slf_save("tests/tmp.slf", dd, 2, two, 2) == FM_OK);
+        CHECK(fm_slf_save("tests/tmp.slf", 0, dd, 2, two, 2) == FM_OK);
         CHECK(fm_slf_load("tests/tmp.slf", &uids, &n) == FM_OK && n == 2 && uids[0] == 7 && uids[1] == 0xFFFFFFFFu);
         free(uids);
-        CHECK(fm_slf_save("tests/tmp.slf", NULL, 0, two, 0) == FM_OK);
+        CHECK(fm_slf_save("tests/tmp.slf", 0, NULL, 0, two, 0) == FM_OK);
         CHECK(fm_slf_load("tests/tmp.slf", &uids, &n) == FM_OK && n == 0);
         free(uids);
         remove("tests/tmp.slf");

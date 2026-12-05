@@ -354,7 +354,8 @@ Affichage : nombre d'étoiles arrondi à l'entier, de 0 à 5. Pour le manager hu
 
 ```
 off 0     02 01 "fls." uint16 1
-off 8     00 01 C2 A8 8B 00 (fixes, recopiés tels quels à l'écriture)
+off 8     00 01
+off 0x0A  uint32 identifiant de la partie = uint32 à 0x101 de game_info.dat (sauvegarde)
 off 0x0E  uint32 L
 off 0x12  L × UTF-16 LE : nom de la shortlist affiché par le jeu
 puis      uint16 0
@@ -364,6 +365,8 @@ puis      1 octet 0
 ```
 
 Vérifié sur `references/shortlist.slf` (nom « jdjd ») : 4 929 octets = 0x12 + 4 × 2 + 2 + 4 + 1 224 × 4 + 1, et sur des shortlists du jeu nommées « alll » et « dd » (28/11). L'application écrit comme nom celui du fichier, sans `.slf`.
+
+Identifiant de la partie (05/12) : `C2 A8 8B 00` dans les trois sauvegardes de référence (même partie), `9F F8 0A 00` dans une nouvelle partie et dans les shortlists qu'elle exporte. Le jeu importe une shortlist vide quand l'identifiant n'est pas celui de la partie en cours. Il exporte les UID dans l'ordre d'ajout.
 
 ## 3bis. Décisions de périmètre (validées par l'utilisateur)
 

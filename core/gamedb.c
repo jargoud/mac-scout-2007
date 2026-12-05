@@ -1222,7 +1222,7 @@ fm_db *fm_db_parse(fm_bytes game_db, int *err)
 
 fm_db *fm_db_open(const char *path, int *err)
 {
-    fm_bytes save, game_db;
+    fm_bytes save, game_db, info;
     fm_db *db = NULL;
 
     *err = fm_map(path, &save);
@@ -1231,6 +1231,10 @@ fm_db *fm_db_open(const char *path, int *err)
     *err = fm_container_find(save, "game_db.dat", &game_db);
     if (*err == FM_OK)
         db = fm_db_parse(game_db, err);
+    /* SPEC 3.12 : identifiant de la partie, uint32 à 0x101 de game_info.dat */
+    if (db && fm_container_find(save, "game_info.dat", &info) == FM_OK && info.n >= 0x105)
+        db->game_id = (uint32_t)info.p[0x101] | (uint32_t)info.p[0x102] << 8 | (uint32_t)info.p[0x103] << 16 |
+                      (uint32_t)info.p[0x104] << 24;
     fm_unmap(&save);
     return db;
 }

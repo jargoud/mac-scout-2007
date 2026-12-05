@@ -6,12 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* SPEC 3.12 : 02 01 "fls." uint16 1, 4 octets fixes, uint32 L à 0x0E, nom (L × UTF-16), uint16 0,
- * uint32 n, n UID, 1 octet 0. */
-static const uint8_t slf_head[0x0E] = {
-    0x02, 0x01, 'f', 'l', 's', '.', 0x01, 0x00,
-    0x00, 0x01, 0xC2, 0xA8, 0x8B, 0x00
-};
+/* SPEC 3.12 : 02 01 "fls." uint16 1, 00 01, uint32 identifiant de la partie, uint32 L à 0x0E,
+ * nom (L × UTF-16), uint16 0, uint32 n, n UID, 1 octet 0. */
+static const uint8_t slf_head[0x0A] = { 0x02, 0x01, 'f', 'l', 's', '.', 0x01, 0x00, 0x00, 0x01 };
 
 static uint32_t le32(const uint8_t *p)
 {
@@ -63,7 +60,7 @@ static int put32(FILE *f, uint32_t v)
     return fwrite(b, 1, 4, f) == 4;
 }
 
-int fm_slf_save(const char *path, const uint16_t *name, size_t len, const uint32_t *uids, size_t n)
+int fm_slf_save(const char *path, uint32_t game_id, const uint16_t *name, size_t len, const uint32_t *uids, size_t n)
 {
     FILE *f;
     size_t i;
@@ -74,7 +71,7 @@ int fm_slf_save(const char *path, const uint16_t *name, size_t len, const uint32
     f = fopen(path, "wb");
     if (!f)
         return FM_ERR_IO;
-    ok = fwrite(slf_head, 1, sizeof slf_head, f) == sizeof slf_head && put32(f, (uint32_t)len);
+    ok = fwrite(slf_head, 1, sizeof slf_head, f) == sizeof slf_head && put32(f, game_id) && put32(f, (uint32_t)len);
     for (i = 0; i < len && ok; i++)
         ok = fputc(name[i] & 0xFF, f) != EOF && fputc(name[i] >> 8, f) != EOF;
     ok = ok && fputc(0, f) != EOF && fputc(0, f) != EOF && put32(f, (uint32_t)n);

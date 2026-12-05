@@ -805,8 +805,15 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
     NSString *folder = [[NSUserDefaults standardUserDefaults] stringForKey:@"shortlistsFolder"];
     p.allowedFileTypes = @[ @"slf" ];
     p.nameFieldStringValue = name;
+    if (!_data) { /* SPEC 3.12 : l'identifiant de la partie vient de la sauvegarde chargée */
+        NSAlert *a = [NSAlert new];
+        a.messageText = @"Chargez d'abord la sauvegarde de la partie : le jeu n'importe que les shortlists de la même partie.";
+        [a beginSheetModalForWindow:self.window completionHandler:nil];
+        return;
+    }
     if (folder)
         p.directoryURL = [NSURL fileURLWithPath:folder];
+    uint32_t gameID = _data.db->game_id;
     [p beginSheetModalForWindow:self.window completionHandler:^(NSInteger r) {
         NSUInteger i, n = list.count;
         uint32_t *uids;
@@ -820,7 +827,7 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
             uids[i] = [list[i] unsignedIntValue];
         chars = malloc((title.length ? title.length : 1) * sizeof *chars);
         [title getCharacters:chars range:NSMakeRange(0, title.length)];
-        err = fm_slf_save(p.URL.path.fileSystemRepresentation, chars, title.length, uids, n);
+        err = fm_slf_save(p.URL.path.fileSystemRepresentation, gameID, chars, title.length, uids, n);
         free(chars);
         if (err != FM_OK)
             NSBeep();
