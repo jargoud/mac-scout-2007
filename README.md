@@ -59,6 +59,7 @@ Les tests comparent le cœur aux valeurs relevées dans l'application d'origine,
 5. Menu Shortlist : ma shortlist, ouverture, import et enregistrement de fichiers `.slf` FM.
 6. Mon club : sur la fiche d'un club, « Définir comme mon club », puis bouton « Mon club » de la barre d'outils pour n'afficher que ses joueurs, son staff ou sa ligne dans la liste Clubs (bouton grisé tant qu'aucun club n'est défini).
    Dans la liste des joueurs, les joueurs prêtés sont écrits en bleu, en orange quand le prêt concerne mon club ; l'info-bulle indique les deux clubs.
+   La colonne « Statut » de la liste des joueurs donne le statut de transfert ; la fiche l'indique en entier (onglet Transfert), avec les offres en cours, et le profil indique les autres nationalités et le statut de ressortissant UE.
 7. Fichier > Exporter la liste (⌘E) en CSV, TXT ou HTML ; Éditeur de notes des joueurs (⇧⌘N) pour régler les poids `.rtn`.
 
 ## Organisation
@@ -83,4 +84,4 @@ Code sous licence [MIT](LICENSE). La licence couvre le code de ce dépôt, pas l
 
 ## Limites connues
 
-Voir la section « Écarts restants » à la fin de [SPEC.md](SPEC.md) : seconde nationalité et statut de transfert non décodés, sauvegardes compressées non prises en charge, interface en français seulement, pas de test sur un vrai Mac sous 10.11.
+Voir la section « Écarts restants » à la fin de [SPEC.md](SPEC.md) : pas de critères de recherche sur le statut de transfert ni sur le statut UE, copropriété non décodée, sauvegardes compressées non prises en charge, interface en français seulement, pas de test sur un vrai Mac sous 10.11.

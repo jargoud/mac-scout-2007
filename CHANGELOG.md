@@ -2,7 +2,7 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.3.0] - 2026-12-05
 
 ### Ajouté
 
