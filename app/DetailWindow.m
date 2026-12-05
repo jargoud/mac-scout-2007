@@ -81,7 +81,11 @@ static NSView *Layout(NSArray *columns, CGFloat colW)
                     y += MAX(19, w.frame.size.height + 2);
                 } else {
                     NSTextField *t = Text(row[1], [NSFont boldSystemFontOfSize:12], NSRightTextAlignment);
-                    t.frame = NSMakeRect(x + colW * 0.3, y, colW * 0.7 + 2, 17);
+                    /* la valeur commence après le libellé : tronquée plutôt que superposée, texte entier en bulle */
+                    CGFloat start = MIN(l.cell.cellSize.width + 8, colW * 0.62);
+                    t.frame = NSMakeRect(x - 2 + start, y, colW - start + 4, 17);
+                    if (t.cell.cellSize.width > t.frame.size.width)
+                        t.toolTip = row[1];
                     [v addSubview:t];
                     y += 19;
                 }
@@ -398,18 +402,29 @@ static NSArray *TraitRows(const fm_person *p)
 
 - (NSArray *)contractRows:(const fm_person *)p
 {
+    NSMutableArray *rows;
+
     if (p->club < 0)
         return @[ Row(@"Contrat", @"Aucun") ];
-    return @[ Row(@"Club", [_data clubName:p->club]), Row(@"Type", ContractType(p->contract_type)),
-              Row(@"Salaire", [_data wageString:p->wage]),
-              Row(@"Début", [FMData stringFromDate:p->contract_start]), Row(@"Fin", [FMData stringFromDate:p->contract_end]) ];
+    rows = [@[ Row(@"Club", [_data clubName:p->club]), Row(@"Type", ContractType(p->contract_type)),
+               Row(@"Salaire", [_data wageString:p->wage]),
+               Row(@"Début", [FMData stringFromDate:p->contract_start]), Row(@"Fin", [FMData stringFromDate:p->contract_end]) ] mutableCopy];
+    /* prêt : le contrat principal (Full) reste au club propriétaire, l'équipe employeuse est le club d'accueil */
+    if (p->employer_club >= 0 && p->employer_club != p->club)
+        [rows insertObject:Row(@"Prêté à", [_data clubName:p->employer_club]) atIndex:1];
+    return rows;
 }
 
 - (NSArray *)identityRows:(const fm_person *)p
 {
     NSNumber *age = [_data ageOf:p->birth];
-    return @[ Row(@"Nationalité", [_data nationName:p->nation]), Row(@"Né le", [FMData stringFromDate:p->birth]),
+    NSString *full = [NSString stringWithFormat:@"%@ %@", [FMData string:p->first], [FMData string:p->last]];
+    NSArray *rows = @[ Row(@"Nationalité", [_data nationName:p->nation]), Row(@"Né le", [FMData stringFromDate:p->birth]),
               Row(@"Âge", age ? [NSString stringWithFormat:@"%@ ans", age] : @"") ];
+    /* nom complet seulement s'il diffère du nom usuel affiché */
+    if (p->common.n && ![full isEqualToString:[FMData string:p->common]])
+        rows = [@[ Row(@"Nom complet", full) ] arrayByAddingObjectsFromArray:rows];
+    return rows;
 }
 
 - (NSView *)playerProfile:(const fm_person *)p best:(NSString *)best
