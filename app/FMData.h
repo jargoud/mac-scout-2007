@@ -29,6 +29,8 @@
 + (NSString *)string:(fm_str)s;
 + (NSString *)jobName:(uint8_t)job;
 + (NSString *)positionsOf:(const fm_person *)p;
+/* Statut de transfert (SPEC A.11), libellés joints par « , » ; chaîne vide si aucun bit connu */
++ (NSString *)transferStatus:(uint8_t)flags full:(BOOL)full;
 
 - (const fm_rtn *)rtn;
 - (NSString *)clubName:(int32_t)idx;

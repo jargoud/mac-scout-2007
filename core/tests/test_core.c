@@ -229,6 +229,35 @@ static void test_gamedb(void)
         }
     }
 
+    /* SPEC A.11 : statut de transfert (0x15), offres en cours (0x30), nationalités et UE (0x44) */
+    {
+        size_t tr4 = 0, tr6 = 0, tr5 = 0, tr12 = 0, tr0 = 0, offers = 0, eu = 0;
+        const fm_person *boeckx = NULL, *bandiera = NULL;
+        for (i = 0; i < db->n_people; i++) {
+            const fm_person *p = &db->people[i];
+            if (p->is_player && p->club >= 0) {
+                tr4 += p->transfer_flags == 4;
+                tr6 += p->transfer_flags == 6;
+                tr5 += p->transfer_flags == 5;
+                tr12 += p->transfer_flags == 12;
+                tr0 += p->transfer_flags == 0;
+            }
+            offers += p->offers > 0;
+            if (str_eq(p->first, "Ludovic") && str_eq(p->last, "Boeckx"))
+                boeckx = p;
+            if (str_eq(p->first, "Jacopo") && str_eq(p->last, "Bandiera"))
+                bandiera = p;
+        }
+        CHECK(tr4 == 13745 && tr6 == 408 && tr5 == 96 && tr12 == 24 && tr0 == 7);
+        CHECK(offers == 34);
+        for (i = 0; i < db->n_nations; i++)
+            eu += db->nations[i].eu == 2;
+        CHECK(eu == 47 && db->nations[170].eu == 2);
+        /* Boeckx : belge, aussi espagnol ; Bandiera : liechtensteinois, aussi italien via (2, 8, c) */
+        CHECK(boeckx && boeckx->transfer_flags == 0 && boeckx->is_eu && boeckx->n_other_nations == 1 && boeckx->other_nations[0] == 170);
+        CHECK(bandiera && bandiera->is_eu && bandiera->n_other_nations == 1 && str_eq(db->nations[bandiera->other_nations[0]].name, "Italie"));
+    }
+
     /* Manager humain de la sauvegarde de référence (UID 2000000002) */
     human = person_by_uid(db, 2000000002u);
     CHECK(human != NULL);

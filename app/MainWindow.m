@@ -18,7 +18,7 @@ static NSArray *Columns(int list)
                   @[ @"club", @"Club", @150, @"s" ], @[ @"positions", @"Postes", @110, @"s" ], @[ @"best", @"Note", @60, @"r" ],
                   @[ @"ca", @"CA", @40, @"i" ], @[ @"pa", @"PA", @40, @"i" ], @[ @"value", @"Valeur", @100, @"m" ],
                   @[ @"sale", @"Valeur de vente", @100, @"m" ], @[ @"wage", @"Salaire", @80, @"m" ],
-                  @[ @"contractEnd", @"Fin de contrat", @90, @"d" ] ];
+                  @[ @"contractEnd", @"Fin de contrat", @90, @"d" ], @[ @"status", @"Statut", @110, @"s" ] ];
     case LIST_STAFF:
         return @[ @[ @"sl", @"★", @22, @"s" ], @[ @"name", @"Nom", @180, @"s" ], @[ @"age", @"Âge", @40, @"i" ], @[ @"nation", @"Nation", @110, @"s" ],
                   @[ @"club", @"Club", @150, @"s" ], @[ @"job", @"Poste", @130, @"s" ], @[ @"ca", @"CA", @40, @"i" ],

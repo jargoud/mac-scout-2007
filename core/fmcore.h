@@ -55,6 +55,17 @@ typedef struct {
     uint16_t rep_home, rep_current, rep_world, ca, pa;
 } fm_ability;
 
+/* Statut de transfert, bits de CONTRACT obj 0x15 (SPEC A.11) ; 4 et 32 : sans effet connu */
+enum {
+    FM_TR_LISTED = 1,             /* sur la liste des transferts */
+    FM_TR_LOAN_LISTED = 2,        /* sur la liste des prêts */
+    FM_TR_LISTED_REQUEST = 8,     /* sur la liste des transferts à sa demande */
+    FM_TR_UNAVAILABLE = 16,       /* indisponible pour un transfert */
+    FM_TR_LOAN_UNAVAILABLE = 64   /* indisponible pour un prêt */
+};
+
+#define FM_OTHER_NATIONS_MAX 4
+
 /* Joueurs (types 2, 3) et staff (types 1, 3, 9). Montants en livres. */
 typedef struct {
     uint32_t uid;
@@ -63,6 +74,10 @@ typedef struct {
     fm_str first, last, common;
     fm_date birth;
     int32_t nation;               /* index dans nations */
+    /* autres nationalités : HIST (2, 8 ou 9, c, idx) (SPEC A.11), index dans nations */
+    uint8_t n_other_nations;
+    int32_t other_nations[FM_OTHER_NATIONS_MAX];
+    uint8_t is_eu;                /* ressortissant UE : une des nationalités a eu = 2 (SPEC A.11) */
     uint8_t intl[4];              /* PERSON obj 0x2C-0x2F : sélections/buts probables, non vérifié */
     uint8_t job;                  /* code poste affiché (SPEC A.7.5) */
     int32_t employer_club;        /* club de l'équipe employeuse, -1 */
@@ -73,6 +88,8 @@ typedef struct {
     int8_t squad_status;
     int32_t wage;
     fm_date contract_start, contract_end;
+    uint8_t transfer_flags;       /* CONTRACT obj 0x15 (SPEC A.11) : FM_TR_* */
+    uint8_t offers;               /* PERSON obj 0x30 : nombre d'offres en cours (SPEC A.11) */
     /* 1er contrat futur conclu avec un autre club (SPEC A.7.2) : transfert ou pré-contrat, future_club = -1 si aucun */
     int32_t future_club;
     uint8_t future_contract_type;
@@ -121,6 +138,7 @@ typedef struct {
     uint32_t uid;
     fm_str name, short_name;
     fm_str code, adjective;       /* lang_db seulement (SPEC 3.9) */
+    uint8_t eu;                   /* obj 0x44 : 0, 1, ou 2 = espace UE (SPEC A.11) */
 } fm_nation;
 
 typedef struct {

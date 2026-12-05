@@ -2,6 +2,14 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- Liste des joueurs : colonne « Statut » (statut de transfert court : « Transferts », « Prêts », « Transferts (demande) », « Indisp. transfert », « Indisp. prêt »), triable.
+- Fiche joueur, onglet « Transfert » : section « Marché » avec le statut de transfert (« Sur la liste des transferts », « Indisponible pour un prêt »…, ou « Disponibilité inconnue ») et le nombre d'offres en cours quand il y en a.
+- Fiches joueur et staff, onglet « Profil » : lignes « Autres nationalités » (quand il y en a) et « Ressortissant UE » (Oui/Non, d'après la nationalité principale et les autres).
+
 ## [1.2.0] - 2026-12-05
 
 ### Ajouté

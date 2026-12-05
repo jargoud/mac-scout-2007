@@ -150,6 +150,7 @@ static void contract(fm_rd *r, uint8_t ctype, fm_person *p)
 {
     uint8_t o04;
     int8_t squad, o24;
+    uint8_t tr;
     int32_t club, wage;
     fm_date end, start;
 
@@ -172,7 +173,9 @@ static void contract(fm_rd *r, uint8_t ctype, fm_person *p)
     wage = rd_s32(r);
     end = rd_date(r);
     squad = rd_s8(r);
-    rd_skip(r, 1 + 1 + 8);     /* statut perçu, 0x15, 8 octets inconnus */
+    rd_skip(r, 1);             /* statut perçu */
+    tr = rd_u8(r);             /* 0x15 : statut de transfert (SPEC A.11) */
+    rd_skip(r, 8);
     start = rd_date(r);
     o24 = rd_s8(r);
     rd_skip(r, 1 + 1 + 4);
@@ -187,6 +190,7 @@ static void contract(fm_rd *r, uint8_t ctype, fm_person *p)
         p->contract_end = end;
         p->contract_start = start;
         p->squad_status = squad;
+        p->transfer_flags = tr;
     }
 }
 
@@ -217,7 +221,9 @@ static uint32_t person_common(fm_rd *r, fm_person *p, int32_t *pd)
     rd_skip(r, 4 + 1);
     *pd = rd_s32(r);
     rd_skip(r, 4);
-    rd_arr8(r, 4);
+    n = rd_u8(r);              /* 0x30 : offres en cours (SPEC A.11) */
+    p->offers = (uint8_t)n;
+    rd_skip_n(r, n, 4);
     rd_skip(r, 8);
     /* SPEC A.7.5 : poste affiché = poste 1, sinon poste 2 */
     p->job = job1 ? job1 : job2;
@@ -257,13 +263,22 @@ static uint32_t person_common(fm_rd *r, fm_person *p, int32_t *pd)
         n = rd_u8(r);
         LOOP(i, n) {
             uint8_t x = rd_u8(r), y;
+            int32_t idx;
             if (x == 2) {
                 y = rd_u8(r);
                 for (j = 0; j < sizeof hist_y && hist_y[j] != y; j++)
                     ;
                 if (j == sizeof hist_y)
                     fail(r);
-                rd_skip(r, 6);
+                rd_skip(r, 2);
+                idx = rd_s32(r);
+                /* SPEC A.11 : (2, 8 ou 9, c, idx) = autre nationalité */
+                if ((y == 8 || y == 9) && idx != p->nation && p->n_other_nations < FM_OTHER_NATIONS_MAX) {
+                    for (j = 0; j < p->n_other_nations && p->other_nations[j] != idx; j++)
+                        ;
+                    if (j == p->n_other_nations)
+                        p->other_nations[p->n_other_nations++] = idx;
+                }
                 continue;
             }
             for (j = 0; j < sizeof hist_a && hist_a[j] != x; j++)
@@ -712,6 +727,20 @@ static void person(ctx *c, uint8_t type, size_t index)
     }
     if (p->nation < 0 || (size_t)p->nation >= c->db->n_nations)
         p->nation = -1;
+    /* SPEC A.11 : autres nationalités valides ; ressortissant UE si l'une des nationalités a eu = 2 */
+    {
+        uint8_t k, m = 0;
+        p->is_eu = p->nation >= 0 && c->db->nations[p->nation].eu == 2;
+        for (k = 0; k < p->n_other_nations; k++) {
+            int32_t o = p->other_nations[k];
+            if (o < 0 || (size_t)o >= c->db->n_nations)
+                continue;
+            p->other_nations[m++] = o;
+            if (c->db->nations[o].eu == 2)
+                p->is_eu = 1;
+        }
+        p->n_other_nations = m;
+    }
     if (p->club < 0 || (size_t)p->club >= c->db->n_clubs)
         p->club = -1;
     if (p->future_club < 0 || (size_t)p->future_club >= c->db->n_clubs)
@@ -853,7 +882,8 @@ static void nation(ctx *c, fm_nation *na)
     }
     rd_arr8(r, 0xC);
     rd_skip(r, 5);
-    if (rd_u8(r) > 2)
+    na->eu = rd_u8(r); /* 0x44 */
+    if (na->eu > 2)
         fail(r);
     rd_skip(r, 1 + 1 + 3 + 4 + 4 + 4);
     rd_arr8(r, 5);

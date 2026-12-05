@@ -679,7 +679,7 @@ CONTRACT_BASE, lue ensuite :
 | 6 | DATE | 0x10 | **fin du contrat** | |
 | 7 | s8 | 0x14 | **statut dans l'effectif**, de −1 à 7 (autre = erreur). Rico 3 = « Squad rotation » ⇒ 1 indispensable, 2 important, 3 rotation, 4 remplaçant, 5 espoir, 6 jeune intéressant, 7 pas désiré ; −1 = non défini | |
 | 8 | s8 | 0x25 | **statut perçu**, même échelle (Rico 6 = « Decent young player ») | |
-| 9 | u8 | 0x15 | inconnu (4 dans 98 % des cas ; Rico 4, Genie affiche « Availability : Unknown ») | |
+| 9 | u8 | 0x15 | **statut de transfert**, champ de bits (vérifié, § A.11) : 4 dans 96 % des cas ; Rico 4, Genie affiche « Availability : Unknown » | |
 | 10 | 8 octets | 0x18 | inconnu | |
 | 11 | DATE | 0x20 | **début du contrat** | |
 | 12 | s8 | 0x24 | inconnu, de −100 à 100 (autre = erreur) | |
@@ -782,7 +782,7 @@ EVT : `u8 t` puis selon t :
 | 6 | 2 fois : `u16 n`, n × (3 × STR, skip 8) | — | |
 | 7 | `u16 n`, n × (3 × STR, skip 0x12, STR) | — | |
 | 8 | ARR8(0xC), skip 5 | — | |
-| 9 | u8 | 0x44 | 0, 1 ou 2 (autre = erreur), inconnu (Espagne 2) |
+| 9 | u8 | 0x44 | 0, 1 ou 2 (autre = erreur). **2 = nation de l'espace UE** (§ A.11) ; Espagne 2 |
 | 10 | skip 1 | — | |
 | 11 | u8 | 0x54 | inconnu (Espagne 19) |
 | 12 | skip 3, skip 4 | — | |
@@ -863,13 +863,13 @@ Les UID et index des personnes sont dans le TRAILER de PERSON (ou dans le TRAILE
 | → | skip 1 | — | | | |
 | → | u32 | 0x54 | **index PersonData** | 12089 | 16866 |
 | → | skip 4 | — | | | |
-| → | u8 n | 0x30 | puis n × skip 4 | | |
+| → | u8 n | 0x30 | puis n × `u32` : **identifiants des offres en cours** sur la personne, fiches de `transfer_man.dat` (vérifié, § A.11) | | |
 | → | skip 8 | — | | | |
 | → | u8 n, puis n × (`u8 ctype`, CONTRACT) | 0x58 | **contrats en cours** (0, 1 ou 2 ; le 1er est le contrat principal) | 1 contrat | 1 contrat |
 | → | u8 m | 0x31 | **contrats futurs** (voir ci-dessous), m fois : `u8 ctype`, `u8 statut`, `skip 9`, puis CONTRACT si ctype ≠ 0xFF (club → obj 0x34, date de début → obj 0x38), puis `skip 0x18`, `u8 f`, et si f ≠ 0 : `skip 0x10`, `ARR16(8)` | 0 | 0 |
 | → | u8 h | — | si h ≠ 0 : bloc HIST (ci-dessous) | 1 | 0 |
 | → | u8 k ; si k ≠ 0 : skip 7 | — | | | |
-| → | u16 n, puis n × (skip 4, u32) | 0x5C | liste d'index, inconnu | | |
+| → | u16 n, puis n × (DATE, u32) | 0x5C | liste (date, index de club) ; dates de 2007, jamais le club du joueur, joueurs mieux notés que la moyenne (CA 102 contre 84) : sans doute les clubs intéressés (supposé) | | |
 | → | skip 2 | — | | | |
 | → | u8 n, puis n × (STR, skip 4) | — | | | |
 | → | skip 4, skip 1, skip 4, skip 0xA, skip 2 | — | | | |
@@ -887,7 +887,7 @@ Contrats futurs (Espagne.fm, 31.10.2007 : 324 entrées, au plus 1 par personne).
 
 L'application ne garde que le 1er contrat de statut 2 avec un club différent du club actuel (« Engagé avec »). Date d'effet non identifiée.
 
-HIST : `u8 n`, puis n × (`u8 x` et sa suite), puis `ARR32(8)` et `skip 1`.
+HIST : `u8 n`, puis n × (`u8 x` et sa suite), puis `ARR32(8)` et `skip 1`. Chaque élément fait 8 octets, de la forme `u8 a, u8 b, u8 c, skip 1, u32 idx`, comme les REL de TEAMPART. Avec a = 2, idx est un index de nation : les **autres nationalités** sont (2, 9, c) et (2, 8, c) (vérifié, § A.11).
 
 | x | Suite |
 |---|---|
@@ -1055,6 +1055,9 @@ ITEM :
 | Club : rivaux, personnel favori | TEAMPART relations (§ A.5.1) |
 | Devise | table Devises : STR nom, STR symbole, f32 taux |
 | Blessure | § A.5.3, rôle non vérifié |
+| Statut de transfert | 1er CONTRACT obj 0x15, bits 1, 2, 8, 16, 64 (§ A.11) |
+| Ressortissant UE | nation obj 0x44 = 2 pour la nationalité principale ou une nationalité HIST (2, 9 ou 8, c, idx) (§ A.11) |
+| Offres en cours | PERSON obj 0x30 non vide (§ A.11) |
 
 ### A.9 Vérification (Espagne.fm)
 
@@ -1079,11 +1082,45 @@ Valeurs décodées : voir la sortie de `outils/walk_gamedb.py` (Rico Aalbers, M�
 
 - En-tête : contenu de `skip 5`, de `u8`, des 0x5D0 + 0x11F octets et des blocs A à E (les comptes suggèrent : A = villes).
 - Club : 0x51, 0x80 ; listes 0x84 et 0x88 (ce ne sont pas le personnel favori) ; EVT. Équipe : 0xCC, 0xD8, listes 0xDC, 0xE0 et 0xE4.
-- Nation : 0x44, 0x50, 0x54.
-- Contrat : 0x04, 0x15, 0x18, 0x24, 0x26, 0x29, 0x2A ; codes de temps de travail autres que 1 ; libellés des types de clause.
+- Nation : 0x50, 0x54.
+- Contrat : 0x04, 0x18, 0x24, 0x26, 0x29, 0x2A ; codes de temps de travail autres que 1 ; libellés des types de clause.
 - Personne : 0x2C à 0x2F (sélections et buts probables, ordre à confirmer) ; PLAYER 0x10 et 0x34 ; « condition ».
 - Familiarité 0x10 = Free Role : déduction.
 - Le SCAN du type 9 n'a pas été exercé sur des données réelles (w = f = 0 dans Espagne.fm).
+
+### A.11 Statut de transfert, UE, négociations, copropriété (05/12)
+
+**Méthode.** Sauvegardes comparées fournies par l'utilisateur : `Ref.fm` (identique à `Espagne.fm`, octet pour octet dans `game_db.dat`) et `Test.fm`, enregistrée sans avancer le temps après des actions connues à Mérida. Champ par champ, sur les 54 358 personnes, seuls changent la forme physique (jadedness, fitness, match exercise), 7 queues de fiche de staff, 4 statuts 0x15 et 1 liste 0x30 : les 5 dernières modifications sont exactement les actions faites. Les libellés viennent de l'écran de FM.
+
+**Statut de transfert : CONTRACT obj 0x15, contrat principal. Vérifié.** Champ de bits :
+
+| Bit | Valeur | Libellé FM | Preuve |
+|---|---|---|---|
+| 0 | 1 | sur la liste des transferts | Egli 4 → 5 ; Sébastien Robert (Sevilla) = 5 |
+| 1 | 2 | sur la liste des prêts | Maestre 0 → 2 |
+| 3 | 8 | sur la liste des transferts à sa demande | Felipe Carballo (Osasuna) = 12 |
+| 4 | 16 | indisponible pour un transfert | Pablo Cruz 4 → 20 |
+| 6 | 64 | indisponible pour un prêt | Mirauskas 4 → 68 |
+| 2 | 4 | aucun effet visible : 0 et 4 donnent tous deux « disponibilité inconnue » (Boeckx 0 ; Rico 4 dans Genie) | supposé |
+| 5 | 32 | inconnu (un seul cas : 97 = 1 + 32 + 64) | — |
+
+Répartition dans `Espagne.fm` : 4 (13 745), 6 (408, jeunes en moyenne de 20,9 ans), 5 (96), 12 (24), 0 (7), 97 (1). Les contrats de prêt (2e contrat) valent 4 ou 0.
+
+**Ressortissant UE.**
+
+- Nation obj 0x44 : 0 (9 nations disparues ou hors FIFA), 1 (174), 2 (47). Les 47 sont exactement l'UE de 2007 (Bulgarie et Roumanie comprises), les 4 nations britanniques, l'EEE, la Suisse, Andorre, Monaco, Saint-Marin, les Féroé et les territoires français. Croatie et Turquie valent 1. Preuve directe : Christian Benítez (Dortmund), paraguayen et allemand, est « ressortissant UE » dans FM, et l'Allemagne vaut 2. Le reste repose sur la liste ci-dessus.
+- Autres nationalités : relations HIST de PERSON avec a = 2 (§ A.7.2). (2, 9, c) avec c = 100 (2 680 joueurs) ou c = 15 (261, joueurs de 30 ans et plus : nationalité acquise, supposé) ; (2, 8, 100) (44 joueurs). Vérifié sur les 4 cas donnés : Türkyilmaz (Suisse ; (9, 100) Italie), Boeckx (Belgique ; (9, 100) Espagne), Bandiera (Liechtenstein ; (8, 100) Italie), Benítez (Paraguay ; (9, 15) Allemagne). Genie gardait déjà les (2, 9) dans sa liste obj 0x28. (2, 70, 0), 4 793 joueurs, n'est pas une nationalité affichée : c'est souvent la nation du joueur, sinon un pays où il a joué (Benítez : Allemagne). Sens supposé : pays de résidence.
+- Règle : ressortissant UE si la nationalité principale ou l'une des autres nationalités a 0x44 = 2. Limite signalée par l'utilisateur : FM traite certains Africains comme ressortissants UE en France (accords de Cotonou probables). Cette règle dépend du championnat et n'est pas décodée.
+
+**Offres en cours : PERSON obj 0x30. Vérifié.** C'est une liste d'identifiants (`u8 n`, n × `u32`). L'offre de contrat faite à Marek Vegh (joueur libre) fait passer sa liste de [] à [8]. Elle ajoute aussi à `transfer_man.dat` (fichier du conteneur que Genie ne lit pas) une fiche `u8 genre, 06, u32 index personne, skip 2, u32 index équipe (2419 = Mérida), u32, u8, u32 identifiant (8)`. Dans `Espagne.fm`, les 36 identifiants des 34 personnes concernées se retrouvent tous dans `transfer_man.dat`. Genre : 1 = offre de contrat (Vegh, staff) ; 2 et 7 inconnus (offres de transfert et de prêt ?).
+La renégociation demandée pour Carmine Bühler ne laisse aucune trace, ni dans `game_db.dat` ni dans `transfer_man.dat` (seul `edit_session_man.dat`, état de l'interface, change). Les contrats futurs de statut 1 (137 cas, § A.7.2) restent une lecture supposée.
+
+**Copropriété : non localisée.** L'utilisateur n'en trouve pas dans la partie. Tous les 2es contrats sont des prêts (412 sur 412).
+
+**Autres constats.**
+
+- PERSON 0x5C = (DATE, index de club) : clubs qui suivent le joueur, probable. Boeckx : (2007, Sevilla), et FM affiche « suivi par Sevilla ».
+- Bloc Full, `skip 0x18`, octet 22 : champ de bits, sans doute des options de contrat.
 
 ## Écarts restants
 

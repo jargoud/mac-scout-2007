@@ -447,15 +447,33 @@ static NSArray *TraitRows(const fm_person *p, BOOL color)
     return rows;
 }
 
+/* SPEC A.11 : statut de transfert du contrat principal, offres en cours */
+- (NSArray *)marketRows:(const fm_person *)p
+{
+    NSString *status = [FMData transferStatus:p->transfer_flags full:YES];
+    NSArray *rows = @[ Row(@"Statut de transfert", p->club < 0 ? @"" : status.length ? status : @"Disponibilité inconnue") ];
+    if (p->offers)
+        rows = [rows arrayByAddingObject:Row(@"Offres en cours", Num(p->offers))];
+    return rows;
+}
+
 - (NSArray *)identityRows:(const fm_person *)p
 {
     NSNumber *age = [_data ageOf:p->birth];
     NSString *full = [NSString stringWithFormat:@"%@ %@", [FMData string:p->first], [FMData string:p->last]];
-    NSArray *rows = @[ Row(@"Nationalité", [_data nationName:p->nation]), Row(@"Né le", [FMData stringFromDate:p->birth]),
-              Row(@"Âge", age ? [NSString stringWithFormat:@"%@ ans", age] : @"") ];
+    NSMutableArray *rows = [@[ Row(@"Nationalité", [_data nationName:p->nation]) ] mutableCopy], *others = [NSMutableArray array];
+    int k;
+
+    /* SPEC A.11 : autres nationalités (HIST) et ressortissant UE */
+    for (k = 0; k < p->n_other_nations; k++)
+        [others addObject:[_data nationName:p->other_nations[k]]];
+    if (others.count)
+        [rows addObject:Row(@"Autres nationalités", [others componentsJoinedByString:@", "])];
+    [rows addObjectsFromArray:@[ Row(@"Ressortissant UE", p->is_eu ? @"Oui" : @"Non"), Row(@"Né le", [FMData stringFromDate:p->birth]),
+                                 Row(@"Âge", age ? [NSString stringWithFormat:@"%@ ans", age] : @"") ]];
     /* nom complet seulement s'il diffère du nom usuel affiché */
     if (p->common.n && ![full isEqualToString:[FMData string:p->common]])
-        rows = [@[ Row(@"Nom complet", full) ] arrayByAddingObjectsFromArray:rows];
+        [rows insertObject:Row(@"Nom complet", full) atIndex:0];
     return rows;
 }
 
@@ -645,7 +663,8 @@ static NSArray *StaffRows(const fm_person *p, const uint8_t *offs, NSString *con
         [tabs addObject:@[ @"Transfert", Layout(@[ @[ Section(@"Valeurs", @[ Row(@"Valeur", [data moneyString:p->value]),
                                                                               Row(@"Valeur de vente", [data moneyString:p->sale_value]) ]),
                                                      Section(@"Contrat", [w contractRows:p]),
-                                                     Section(@"Effectif", @[ Row(@"Statut", p->club >= 0 ? SquadStatus(p->squad_status) : @"") ]) ] ], 380) ]];
+                                                     Section(@"Effectif", @[ Row(@"Statut", p->club >= 0 ? SquadStatus(p->squad_status) : @"") ]),
+                                                     Section(@"Marché", [w marketRows:p]) ] ], 380) ]];
         [tabs addObject:@[ @"Postes et notes", [w playerPositions:p general:g] ]];
     }
     if (p->is_staff) {

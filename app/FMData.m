@@ -113,6 +113,20 @@ static NSString *Positions(const fm_person *p)
     return Positions(p);
 }
 
++ (NSString *)transferStatus:(uint8_t)flags full:(BOOL)full
+{
+    static const uint8_t bits[] = { FM_TR_LISTED, FM_TR_LOAN_LISTED, FM_TR_LISTED_REQUEST, FM_TR_UNAVAILABLE, FM_TR_LOAN_UNAVAILABLE };
+    static NSString *const longs[] = { @"Sur la liste des transferts", @"Sur la liste des prêts", @"Liste des transferts (à sa demande)",
+                                       @"Indisponible pour un transfert", @"Indisponible pour un prêt" };
+    static NSString *const shorts[] = { @"Transferts", @"Prêts", @"Transferts (demande)", @"Indisp. transfert", @"Indisp. prêt" };
+    NSMutableArray *a = [NSMutableArray array];
+    size_t k;
+    for (k = 0; k < sizeof bits; k++)
+        if (flags & bits[k])
+            [a addObject:full ? longs[k] : shorts[k]];
+    return [a componentsJoinedByString:@", "];
+}
+
 - (NSNumber *)ageOf:(fm_date)birth
 {
     return Age(birth, _db->game_date);
@@ -269,6 +283,7 @@ static double BestRating(const fm_person *p, const fm_rtn *rtn)
             r[@"best"] = @(BestRating(p, &d->_rtn));
             r[@"value"] = [d money:p->value];
             r[@"sale"] = [d money:p->sale_value];
+            r[@"status"] = p->club >= 0 ? [FMData transferStatus:p->transfer_flags full:NO] : @"";
             [players addObject:r];
         }
         if (p->is_staff) {
