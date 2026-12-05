@@ -387,7 +387,7 @@ Identifiant de la partie (05/12) : `C2 A8 8B 00` dans les trois sauvegardes de r
 
 ### Fenêtre principale
 
-- **Barre d'outils** (NSToolbar) : Charger une partie, Recharger la dernière partie, Ouvrir, Importer et Enregistrer une shortlist, Exporter, Recherche joueurs, Recherche staff, Recherche clubs, Ma shortlist (ajouter, retirer, vider), Comparer, champ de recherche rapide.
+- **Barre d'outils** (NSToolbar) : Charger une partie, Recharger la dernière partie, Importer (remplace ma shortlist) et Exporter une shortlist FM, Compléter ma shortlist avec une shortlist FM, Tableau (CSV, TXT, HTML), Recherche joueurs, Recherche staff, Recherche clubs, Ma shortlist (ajouter, retirer, vider), Comparer, champ de recherche rapide.
 - **Trois listes** (NSTableView, tri au clic sur l'en-tête) : Joueurs, Staff, Clubs. Le choix se fait par un sélecteur ou le menu Listes.
 - **Colonnes** : on les affiche ou masque par un clic droit sur l'en-tête. La largeur et l'ordre sont mémorisés automatiquement (NSUserDefaults). Les fichiers `.cmp`, `.cms` et `.cmc` ne sont pas utilisés.
 - **Barre d'état** : nom de la partie, nombre de résultats, date de jeu.

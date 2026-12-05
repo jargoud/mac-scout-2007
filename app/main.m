@@ -62,7 +62,7 @@ static NSMenu *Submenu(NSMenu *bar, NSString *title)
     Item(m, @"Charger une partie…", @selector(openDocument:), @"o");
     Item(m, @"Recharger la dernière partie", @selector(reloadLast:), @"r");
     [m addItem:[NSMenuItem separatorItem]];
-    Item(m, @"Exporter la liste…", @selector(exportList:), @"e");
+    Item(m, @"Exporter la liste affichée en tableau (CSV, TXT, HTML)…", @selector(exportList:), @"e");
     [m addItem:[NSMenuItem separatorItem]];
     Item(m, @"Éditeur de notes des joueurs…", @selector(showRatingEditor:), @"N");
     [m addItem:[NSMenuItem separatorItem]];
@@ -97,11 +97,11 @@ static NSMenu *Submenu(NSMenu *bar, NSString *title)
     Item(m, @"Vider ma shortlist…", @selector(clearShortlist:), @"");
     [m addItem:[NSMenuItem separatorItem]];
     Item(m, @"Ajouter toute la liste affichée à ma shortlist", @selector(addShownToShortlist:), @"");
-    Item(m, @"Enregistrer la liste affichée en shortlist FM…", @selector(saveShownAsShortlist:), @"");
+    Item(m, @"Exporter la liste affichée en shortlist FM…", @selector(saveShownAsShortlist:), @"");
     [m addItem:[NSMenuItem separatorItem]];
-    Item(m, @"Ouvrir une shortlist FM…", @selector(openShortlist:), @"");
-    Item(m, @"Importer une shortlist FM…", @selector(importShortlist:), @"");
-    Item(m, @"Enregistrer ma shortlist…", @selector(saveShortlist:), @"");
+    Item(m, @"Importer une shortlist FM…", @selector(openShortlist:), @"");
+    Item(m, @"Ajouter une shortlist FM à ma shortlist…", @selector(importShortlist:), @"");
+    Item(m, @"Exporter ma shortlist FM…", @selector(saveShortlist:), @"");
     [m addItem:[NSMenuItem separatorItem]];
     Item(m, @"Comparer deux joueurs", @selector(compare:), @"k");
 

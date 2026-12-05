@@ -40,7 +40,7 @@ static NSImage *Icon(NSString *ident)
 {
     void (^draw)(NSBezierPath *) = nil;
 
-    if ([ident isEqualToString:@"open"] || [ident isEqualToString:@"openSL"])
+    if ([ident isEqualToString:@"open"])
         draw = ^(NSBezierPath *p) { /* dossier */
             [p moveToPoint:NSMakePoint(2, 3.5)];
             [p lineToPoint:NSMakePoint(16, 3.5)];
@@ -60,7 +60,7 @@ static NSImage *Icon(NSString *ident)
             [p lineToPoint:e];
             [p lineToPoint:NSMakePoint(e.x - 3.5 * cos(t + 0.65), e.y - 3.5 * sin(t + 0.65))];
         };
-    else if ([ident isEqualToString:@"export"] || [ident isEqualToString:@"saveSL"])
+    else if ([ident isEqualToString:@"export"])
         draw = ^(NSBezierPath *p) { /* bac et flèche vers le haut */
             [p moveToPoint:NSMakePoint(4, 9)];
             [p lineToPoint:NSMakePoint(4, 3)];
@@ -72,7 +72,7 @@ static NSImage *Icon(NSString *ident)
             [p lineToPoint:NSMakePoint(9, 16)];
             [p lineToPoint:NSMakePoint(12, 13)];
         };
-    else if ([ident isEqualToString:@"importSL"])
+    else if ([ident isEqualToString:@"import"] || [ident isEqualToString:@"importSL"])
         draw = ^(NSBezierPath *p) { /* bac et flèche vers le bas */
             [p moveToPoint:NSMakePoint(4, 9)];
             [p lineToPoint:NSMakePoint(4, 3)];
@@ -257,7 +257,7 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
     _search.action = @selector(filter:);
     [_search.cell setPlaceholderString:@"Recherche par nom"];
     /* identifiant changé : la disposition enregistrée par l'ancienne barre est ignorée */
-    tb = [[NSToolbar alloc] initWithIdentifier:@"main4"];
+    tb = [[NSToolbar alloc] initWithIdentifier:@"main5"];
     tb.delegate = self;
     if (@available(macOS 10.14, *)) /* sélecteur au milieu de la fenêtre ; sous 10.11, les espaces flexibles suffisent */
         tb.centeredItemIdentifier = @"lists";
@@ -695,7 +695,7 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
 {
     NSAlert *a = [NSAlert new];
     a.messageText = @"Vider ma shortlist ?";
-    a.informativeText = [NSString stringWithFormat:@"%lu personnes seront retirées. Enregistrez-la d'abord si vous voulez la garder.",
+    a.informativeText = [NSString stringWithFormat:@"%lu personnes seront retirées. Exportez-la d'abord si vous voulez la garder.",
                                                    (unsigned long)_shortlist.count];
     [a addButtonWithTitle:@"Vider"];
     [a addButtonWithTitle:@"Annuler"];
@@ -1064,14 +1064,14 @@ static NSString *HTMLEscape(NSString *s)
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)tb
 {
     /* fichier et comparaison à gauche du sélecteur, filtres, mon club et shortlist à droite */
-    return @[ NSToolbarFlexibleSpaceItemIdentifier, @"open", @"reload", @"export", @"compare", @"lists", @"advanced", @"showAll",
+    return @[ NSToolbarFlexibleSpaceItemIdentifier, @"open", @"reload", @"import", @"export", @"compare", @"lists", @"advanced", @"showAll",
               @"myClub", @"onlySL", @"addSL", NSToolbarFlexibleSpaceItemIdentifier, @"search" ];
 }
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)tb
 {
-    return @[ @"open", @"reload", @"lists", @"advanced", @"showAll", @"search", @"export", @"myClub", @"onlySL", @"addSL", @"removeSL",
-              @"compare", @"openSL", @"importSL", @"saveSL", NSToolbarFlexibleSpaceItemIdentifier, NSToolbarSpaceItemIdentifier ];
+    return @[ @"open", @"reload", @"lists", @"advanced", @"showAll", @"search", @"import", @"export", @"table", @"myClub", @"onlySL",
+              @"addSL", @"removeSL", @"compare", @"importSL", NSToolbarFlexibleSpaceItemIdentifier, NSToolbarSpaceItemIdentifier ];
 }
 
 - (NSToolbarItem *)toolbar:(NSToolbar *)tb itemForItemIdentifier:(NSString *)ident willBeInsertedIntoToolbar:(BOOL)flag
@@ -1088,10 +1088,18 @@ static NSString *HTMLEscape(NSString *s)
         it.toolTip = @"Recharger la dernière partie";
         it.image = [NSImage imageNamed:NSImageNameRefreshTemplate];
         it.action = @selector(reloadLast:);
+    } else if ([ident isEqualToString:@"import"]) {
+        it.label = @"Importer";
+        it.toolTip = @"Importer une shortlist FM (.slf) : elle remplace ma shortlist";
+        it.action = @selector(openShortlist:);
     } else if ([ident isEqualToString:@"export"]) {
         it.label = @"Exporter";
-        it.toolTip = @"Exporter la liste affichée (CSV, TXT, HTML)";
-        it.image = [NSImage imageNamed:NSImageNameShareTemplate];
+        it.toolTip = @"Exporter ma shortlist en shortlist FM (.slf), à importer dans le jeu";
+        it.action = @selector(saveShortlist:);
+    } else if ([ident isEqualToString:@"table"]) {
+        it.label = @"Tableau";
+        it.toolTip = @"Exporter la liste affichée en tableau (CSV, TXT, HTML)";
+        it.image = [NSImage imageNamed:NSImageNameMultipleDocuments];
         it.action = @selector(exportList:);
     } else if ([ident isEqualToString:@"onlySL"]) {
         it.label = @"Ma shortlist";
@@ -1123,12 +1131,10 @@ static NSString *HTMLEscape(NSString *s)
         it.toolTip = @"Comparer les deux joueurs sélectionnés (⌘K)";
         it.image = [NSImage imageNamed:NSImageNameColumnViewTemplate];
         it.action = @selector(compare:);
-    } else if ([ident isEqualToString:@"openSL"] || [ident isEqualToString:@"importSL"] || [ident isEqualToString:@"saveSL"]) {
-        BOOL open = [ident isEqualToString:@"openSL"], import = [ident isEqualToString:@"importSL"];
-        it.label = open ? @"Ouvrir" : import ? @"Importer" : @"Enregistrer";
-        it.toolTip = open ? @"Ouvrir une shortlist .slf" : import ? @"Importer une shortlist .slf" : @"Enregistrer ma shortlist en .slf";
-        it.image = [NSImage imageNamed:open ? NSImageNameFolder : import ? NSImageNameFolderSmart : NSImageNameMultipleDocuments];
-        it.action = open ? @selector(openShortlist:) : import ? @selector(importShortlist:) : @selector(saveShortlist:);
+    } else if ([ident isEqualToString:@"importSL"]) {
+        it.label = @"Compléter";
+        it.toolTip = @"Ajouter une shortlist FM (.slf) à ma shortlist";
+        it.action = @selector(importShortlist:);
     } else if ([ident isEqualToString:@"advanced"]) {
         it.label = @"Rechercher";
         it.toolTip = @"Recherche avancée dans la liste affichée (⇧⌘F) ; bouton enfoncé : résultat de recherche affiché";

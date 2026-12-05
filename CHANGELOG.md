@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Num
 
 ## [1.3.1] - 2026-12-05
 
+### Modifié
+
+- Menu Shortlist : « Importer une shortlist FM… » remplace ma shortlist (ex-« Ouvrir »), « Ajouter une shortlist FM à ma shortlist… » la complète (ex-« Importer »), « Exporter ma shortlist FM… » l'écrit en `.slf` (ex-« Enregistrer ma shortlist… ») et « Exporter la liste affichée en shortlist FM… » (ex-« Enregistrer »).
+- Menu Fichier : « Exporter la liste… » devient « Exporter la liste affichée en tableau (CSV, TXT, HTML)… » (⌘E).
+- Barre d'outils : boutons « Importer » et « Exporter » (shortlist FM `.slf`) affichés par défaut, avec la même icône (bac et flèche). L'export CSV, TXT ou HTML passe dans le bouton optionnel « Tableau » ; « Compléter » ajoute une shortlist FM à ma shortlist. Les boutons « Ouvrir » et « Enregistrer » sont retirés. La disposition de la barre revient aux valeurs par défaut.
+
 ### Corrigé
 
 - Shortlists `.slf` enregistrées : elles portent l'identifiant de la partie chargée, lu dans la sauvegarde. Le jeu les importait vides quand la partie était différente de celle qui avait servi à l'analyse du format.
