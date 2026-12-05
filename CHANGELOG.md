@@ -10,6 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Num
 - Préférences : salaires affichés par semaine ou par mois (liste, fiches, comparaison et recherche avancée suivent ce choix).
 - Fiche joueur : ligne « Nom complet » (prénom et nom) quand le nom usuel est différent, et ligne « Prêté à » (club d'accueil) dans le contrat d'un joueur prêté.
 - Fiche joueur et staff, onglet « Transfert » : ligne « Engagé avec » (club rejoint plus tard après un transfert ou un pré-contrat conclu), y compris pour un joueur sans contrat.
+- Liste des joueurs : joueurs prêtés écrits en bleu, en orange quand le prêt concerne mon club (prêté par lui ou à lui) ; l'info-bulle de la ligne indique les deux clubs.
 
 ## [1.1.1] - 2026-11-28
 

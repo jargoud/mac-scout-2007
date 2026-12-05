@@ -167,6 +167,7 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
     BOOL _onlyShortlist, _onlyMyClub;    /* filtres exclusifs l'un de l'autre */
     NSButton *_shortlistButton, *_myClubButton, *_searchButton; /* boutons à deux états : enfoncés quand le filtre est actif */
     NSToolbarItem *_myClubItem; /* son libellé suit l'état du bouton */
+    int32_t _loanClub;          /* mon club pour la couleur des prêts, mis à jour à chaque actualisation ; -1 : aucun */
     int _list;
     NSSegmentedControl *_selector;
     NSSearchField *_search;
@@ -375,6 +376,7 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
     [rows removeAllObjects];
     FMRowFilter f = _filter[list];
     int32_t club = _onlyMyClub ? [self myClub] : -1;
+    _loanClub = [self myClub];
     for (NSDictionary *r in [self allRows:list])
         if ((!q.length || [r[@"name"] rangeOfString:q options:NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch].location != NSNotFound) &&
             (!f || f(r)) && (!_onlyShortlist || list == LIST_CLUBS || [_shortlist containsObject:r[@"uid"]]) &&
@@ -450,6 +452,39 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
             return r[col.identifier];
         }
     return nil;
+}
+
+/* Joueur prêté : 0 non, 1 prêté, 2 prêt qui concerne mon club (prêté par lui ou à lui) */
+- (int)loanKind:(NSTableView *)tv row:(NSInteger)row person:(const fm_person **)pp
+{
+    const fm_person *p;
+    if (tv != _tables[LIST_PLAYERS] || row < 0 || (NSUInteger)row >= _shown[LIST_PLAYERS].count)
+        return 0;
+    p = &_data.db->people[[_shown[LIST_PLAYERS][(NSUInteger)row][@"idx"] unsignedLongValue]];
+    if (pp)
+        *pp = p;
+    if (p->club < 0 || p->employer_club < 0 || p->club == p->employer_club)
+        return 0;
+    return _loanClub >= 0 && (p->club == _loanClub || p->employer_club == _loanClub) ? 2 : 1;
+}
+
+/* Couleur du texte des joueurs prêtés : bleu, orange si mon club est concerné ; couleur normale sur la ligne sélectionnée */
+- (void)tableView:(NSTableView *)tv willDisplayCell:(id)cell forTableColumn:(NSTableColumn *)col row:(NSInteger)row
+{
+    int loan;
+    if (![cell isKindOfClass:[NSTextFieldCell class]])
+        return;
+    loan = [tv isRowSelected:row] ? 0 : [self loanKind:tv row:row person:NULL];
+    [cell setTextColor:loan == 2 ? [NSColor systemOrangeColor] : loan == 1 ? [NSColor systemBlueColor] : [NSColor controlTextColor]];
+}
+
+- (NSString *)tableView:(NSTableView *)tv toolTipForCell:(NSCell *)cell rect:(NSRectPointer)rect tableColumn:(NSTableColumn *)col
+                    row:(NSInteger)row mouseLocation:(NSPoint)mouse
+{
+    const fm_person *p = NULL;
+    if (![self loanKind:tv row:row person:&p])
+        return nil;
+    return [NSString stringWithFormat:@"Prêté par %@ à %@", [_data clubName:p->club], [_data clubName:p->employer_club]];
 }
 
 - (void)tableView:(NSTableView *)tv sortDescriptorsDidChange:(NSArray *)old
