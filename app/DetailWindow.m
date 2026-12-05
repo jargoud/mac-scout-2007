@@ -404,14 +404,18 @@ static NSArray *TraitRows(const fm_person *p)
 {
     NSMutableArray *rows;
 
+    /* contrat futur conclu avec un autre club ; sa date n'est pas la date d'effet (SPEC A.7.2), non affichée */
+    NSArray *future = p->future_club >= 0 ? @[ Row(@"Engagé avec", [_data clubName:p->future_club]) ] : @[];
+
     if (p->club < 0)
-        return @[ Row(@"Contrat", @"Aucun") ];
+        return [@[ Row(@"Contrat", @"Aucun") ] arrayByAddingObjectsFromArray:future];
     rows = [@[ Row(@"Club", [_data clubName:p->club]), Row(@"Type", ContractType(p->contract_type)),
                Row(@"Salaire", [_data wageString:p->wage]),
                Row(@"Début", [FMData stringFromDate:p->contract_start]), Row(@"Fin", [FMData stringFromDate:p->contract_end]) ] mutableCopy];
     /* prêt : le contrat principal (Full) reste au club propriétaire, l'équipe employeuse est le club d'accueil */
     if (p->employer_club >= 0 && p->employer_club != p->club)
         [rows insertObject:Row(@"Prêté à", [_data clubName:p->employer_club]) atIndex:1];
+    [rows addObjectsFromArray:future];
     return rows;
 }
 

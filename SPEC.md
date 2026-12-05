@@ -866,7 +866,7 @@ Les UID et index des personnes sont dans le TRAILER de PERSON (ou dans le TRAILE
 | → | u8 n | 0x30 | puis n × skip 4 | | |
 | → | skip 8 | — | | | |
 | → | u8 n, puis n × (`u8 ctype`, CONTRACT) | 0x58 | **contrats en cours** (0, 1 ou 2 ; le 1er est le contrat principal) | 1 contrat | 1 contrat |
-| → | u8 m | 0x31 | **contrats futurs**, m fois : `u8 ctype`, `skip 0xA`, puis CONTRACT si ctype ≠ 0xFF (club → obj 0x34, date de début → obj 0x38), puis `skip 0x18`, `u8 f`, et si f ≠ 0 : `skip 0x10`, `ARR16(8)` | 0 | 0 |
+| → | u8 m | 0x31 | **contrats futurs** (voir ci-dessous), m fois : `u8 ctype`, `u8 statut`, `skip 9`, puis CONTRACT si ctype ≠ 0xFF (club → obj 0x34, date de début → obj 0x38), puis `skip 0x18`, `u8 f`, et si f ≠ 0 : `skip 0x10`, `ARR16(8)` | 0 | 0 |
 | → | u8 h | — | si h ≠ 0 : bloc HIST (ci-dessous) | 1 | 0 |
 | → | u8 k ; si k ≠ 0 : skip 7 | — | | | |
 | → | u16 n, puis n × (skip 4, u32) | 0x5C | liste d'index, inconnu | | |
@@ -874,6 +874,18 @@ Les UID et index des personnes sont dans le TRAILER de PERSON (ou dans le TRAILE
 | → | u8 n, puis n × (STR, skip 4) | — | | | |
 | → | skip 4, skip 1, skip 4, skip 0xA, skip 2 | — | | | |
 | → | TRAILER | | index, UID | 12386, 37002936 | 23610, 2000000002 |
+
+Contrats futurs (Espagne.fm, 31.10.2007 : 324 entrées, au plus 1 par personne). Les 9 octets après le statut sont `u8`, `s32`, 4 × 0 ; le `u8` vaut 1 pour les 8 transferts conclus, les 15 ctype 0xFF et 1 contrat de jeune, 0 sinon ; le `s32` vaut −1 quand le club est le club actuel, sinon un entier de 0 à 620 (sens inconnu). La fin `skip 0x18` contient une date vide (année 1900).
+
+| Statut | ctype | Club du CONTRACT | Nombre | Lecture |
+|---|---|---|---|---|
+| 2 | 0 | autre club | 8 | **transfert ou pré-contrat conclu** : contrat actuel finissant au 31.01.2008 ou au 30.11.2007 pour 6 d'entre eux ; 2 vers Mérida, le club du joueur humain. Date de début = 01.07 à 05.10.2007, **passée** : date de l'accord probable, pas date d'effet (supposé) |
+| 2 | 0 | même club | 163 | contrat pro d'un jeune : date de début = son 16e, 17e ou 18e anniversaire (vérifié sur toutes) |
+| 1 | 0 | même club (132) ou autre (5, dont 4 joueurs libres) | 137 | négociation en cours probable (supposé) : date de début surtout entre le 13 et le 31.10.2007, quelques-unes de 2006 à 2009 |
+| 4 | 0 | même club | 1 | inconnu (joueur de Mérida) |
+| 2 | 0xFF | — | 15 | pas de CONTRACT, inconnu |
+
+L'application ne garde que le 1er contrat de statut 2 avec un club différent du club actuel (« Engagé avec »). Date d'effet non identifiée.
 
 HIST : `u8 n`, puis n × (`u8 x` et sa suite), puis `ARR32(8)` et `skip 1`.
 
@@ -1033,6 +1045,7 @@ ITEM :
 | Traits mentaux | PERSON obj 0x54 → PersonData (§ A.4.6) |
 | Attributs staff | NONPLAYER +14 → NonPlayingData (§ A.4.8) |
 | Contrat | PERSON, 1er CONTRACT de la liste obj 0x58 : club obj 0x08, salaire 0x0C (£ par semaine), début 0x20, fin 0x10, statuts 0x14 et 0x25, clauses (type 0). Liste vide = sans contrat |
+| Contrat futur | PERSON liste obj 0x31 (§ A.7.2) : 1er de statut 2 dont le club diffère du club actuel ; club, type, salaire, date de début (accord probable, pas date d'effet) |
 | Poste du staff | PERSON obj 0x4C (puis 0x40), § A.7.5 |
 | Club actuel | club du contrat (index club). Employeur du poste 1 = index d'équipe → équipe obj 0x10 → club |
 | Club : nom | TEAMPART STR 0x10 et 0x14 (remplacés par `lang_db` s'il y a une traduction) |

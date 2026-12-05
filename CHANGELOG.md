@@ -9,6 +9,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Num
 - Préférences : « Dossier des shortlists », dossier proposé à l'ouverture, à l'import et à l'enregistrement des shortlists `.slf`.
 - Préférences : salaires affichés par semaine ou par mois (liste, fiches, comparaison et recherche avancée suivent ce choix).
 - Fiche joueur : ligne « Nom complet » (prénom et nom) quand le nom usuel est différent, et ligne « Prêté à » (club d'accueil) dans le contrat d'un joueur prêté.
+- Fiche joueur et staff, onglet « Transfert » : ligne « Engagé avec » (club rejoint plus tard après un transfert ou un pré-contrat conclu), y compris pour un joueur sans contrat.
 
 ## [1.1.1] - 2026-11-28
 

@@ -208,6 +208,27 @@ static void test_gamedb(void)
         }
     }
 
+    /* SPEC A.7.2 : contrats futurs conclus avec un autre club (8 dans Espagne.fm) */
+    {
+        const fm_person *jonas = person_by_uid(db, 8107649);
+        size_t n = 0;
+        for (i = 0; i < db->n_people; i++) {
+            const fm_person *p = &db->people[i];
+            CHECK(p->future_club >= -1 && p->future_club < (int32_t)db->n_clubs && (p->future_club < 0 || p->future_club != p->club));
+            n += p->future_club >= 0;
+        }
+        CHECK(n == 8);
+        if (rico)
+            CHECK(rico->future_club == -1);
+        /* Jonas Abrahamsson : Halmstad BK (contrat jusqu'au 30.11.2007) -> U.D. Mérida */
+        CHECK(jonas != NULL);
+        if (jonas) {
+            CHECK(jonas->club == 743 && date_eq(jonas->contract_end, 30, 11, 2007));
+            CHECK(jonas->future_club == 2059 && jonas->future_contract_type == 0 && jonas->future_wage == 237);
+            CHECK(date_eq(jonas->future_start, 1, 7, 2007));
+        }
+    }
+
     /* Manager humain de la sauvegarde de référence (UID 2000000002) */
     human = person_by_uid(db, 2000000002u);
     CHECK(human != NULL);

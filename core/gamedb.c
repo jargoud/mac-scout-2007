@@ -229,13 +229,23 @@ static uint32_t person_common(fm_rd *r, fm_person *p, int32_t *pd)
         uint8_t ct = rd_u8(r);
         contract(r, ct, i == 0 ? p : NULL);
     }
-    /* contrats futurs */
+    /* contrats futurs : on garde le 1er conclu (statut 2) avec un autre club */
+    p->future_club = -1;
     n = rd_u8(r);
     LOOP(i, n) {
-        uint8_t ct = rd_u8(r);
-        rd_skip(r, 0xA);
-        if (ct != 0xFF)
-            contract(r, ct, NULL);
+        uint8_t ct = rd_u8(r), status = rd_u8(r);
+        rd_skip(r, 9);
+        if (ct != 0xFF) {
+            fm_person f;
+            f.club = -1;
+            contract(r, ct, &f);
+            if (p->future_club < 0 && status == 2 && f.club >= 0 && f.club != p->club) {
+                p->future_club = f.club;
+                p->future_contract_type = ct;
+                p->future_wage = f.wage;
+                p->future_start = f.contract_start;
+            }
+        }
         rd_skip(r, 0x18);
         if (rd_u8(r)) {
             rd_skip(r, 0x10);
@@ -704,6 +714,8 @@ static void person(ctx *c, uint8_t type, size_t index)
         p->nation = -1;
     if (p->club < 0 || (size_t)p->club >= c->db->n_clubs)
         p->club = -1;
+    if (p->future_club < 0 || (size_t)p->future_club >= c->db->n_clubs)
+        p->future_club = -1;
     p->type = type;
     p->uid = uid;
     c->person_map[index] = (int32_t)c->db->n_people;

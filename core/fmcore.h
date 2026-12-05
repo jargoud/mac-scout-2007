@@ -73,6 +73,11 @@ typedef struct {
     int8_t squad_status;
     int32_t wage;
     fm_date contract_start, contract_end;
+    /* 1er contrat futur conclu avec un autre club (SPEC A.7.2) : transfert ou pré-contrat, future_club = -1 si aucun */
+    int32_t future_club;
+    uint8_t future_contract_type;
+    int32_t future_wage;
+    fm_date future_start;
     uint8_t personality[8];       /* SPEC A.4.6, 1-20 */
     /* partie joueur */
     fm_ability player;
