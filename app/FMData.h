@@ -10,11 +10,13 @@
 @property (readonly, copy) NSString *path;
 @property (readonly, copy) NSString *currencySymbol;
 @property (readonly) float rate;
+/* Préférence wagePerMonth lue au chargement : salaires affichés au mois plutôt qu'à la semaine */
+@property (readonly) BOOL wagePerMonth;
 @property (readonly, copy) NSArray<NSDictionary *> *players;
 @property (readonly, copy) NSArray<NSDictionary *> *staff;
 @property (readonly, copy) NSArray<NSDictionary *> *clubs;
 
-/* Préférences lues : langDB (chemin), nameLang (langue des noms, 10 par défaut), currencyUID (0 : euro), rtn.
+/* Préférences lues : langDB (chemin), nameLang (langue des noms, 10 par défaut), currencyUID (0 : euro), rtn, wagePerMonth.
  * Renvoie nil et *error en cas d'échec. */
 + (instancetype)loadPath:(NSString *)path error:(NSString **)error;
 
@@ -35,5 +37,11 @@
 - (NSNumber *)ageOf:(fm_date)birth;
 /* Montant en livres, converti et formaté (« 26 620 € ») */
 - (NSString *)moneyString:(int64_t)pounds;
+/* Salaire du jeu (livres par semaine) ramené au mois (× 52 / 12) si wagePerMonth, toujours en livres */
+- (int64_t)wagePounds:(int64_t)poundsPerWeek;
+/* Salaire converti et formaté avec son unité (« 26 620 € / semaine » ou « / mois ») */
+- (NSString *)wageString:(int64_t)poundsPerWeek;
+/* Unité des salaires : « semaine » ou « mois » */
+- (NSString *)wageUnit;
 
 @end

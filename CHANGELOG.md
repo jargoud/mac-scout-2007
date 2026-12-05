@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- Préférences : « Dossier des shortlists », dossier proposé à l'ouverture, à l'import et à l'enregistrement des shortlists `.slf`.
+- Préférences : salaires affichés par semaine ou par mois (liste, fiches, comparaison et recherche avancée suivent ce choix).
+
 ## [1.1.1] - 2026-11-28
 
 ### Corrigé

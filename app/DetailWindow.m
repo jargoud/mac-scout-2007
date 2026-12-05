@@ -355,6 +355,22 @@ static NSString *const StaffNames[FM_ST_COUNT] = { @"Manager", @"Adjoint", @"Ent
         [_tabs selectTabViewItemAtIndex:tab];
 }
 
++ (void)reloadAllWithData:(FMData *)data
+{
+    for (DetailWindow *old in OpenWindows.allValues) {
+        NSRect frame = old.window.frame;
+        NSInteger tab = [old->_tabs indexOfTabViewItem:old->_tabs.selectedTabViewItem];
+        long person = old->_person, club = old->_club;
+        DetailWindow *w;
+        [old close]; /* retire la fiche de OpenWindows */
+        if (person >= 0 ? (size_t)person >= data.db->n_people : (size_t)club >= data.db->n_clubs)
+            continue;
+        w = person >= 0 ? [self showPerson:(size_t)person data:data] : [self showClub:(size_t)club data:data];
+        [w.window setFrameTopLeftPoint:NSMakePoint(NSMinX(frame), NSMaxY(frame))];
+        [w selectTab:tab];
+    }
+}
+
 /* ---- Personnes ---- */
 
 static NSArray *AttrRows(const fm_person *p, const uint8_t *offs, NSString *const *labels, int n)
@@ -385,7 +401,7 @@ static NSArray *TraitRows(const fm_person *p)
     if (p->club < 0)
         return @[ Row(@"Contrat", @"Aucun") ];
     return @[ Row(@"Club", [_data clubName:p->club]), Row(@"Type", ContractType(p->contract_type)),
-              Row(@"Salaire", [[_data moneyString:p->wage] stringByAppendingString:@" / semaine"]),
+              Row(@"Salaire", [_data wageString:p->wage]),
               Row(@"Début", [FMData stringFromDate:p->contract_start]), Row(@"Fin", [FMData stringFromDate:p->contract_end]) ];
 }
 
@@ -403,7 +419,7 @@ static NSArray *TraitRows(const fm_person *p)
     [ident addObjectsFromArray:@[ Row(@"Postes", [FMData positionsOf:p]), Row(@"Taille", [NSString stringWithFormat:@"%u cm", p->height]),
                                Row(@"Poids", [NSString stringWithFormat:@"%u kg", p->weight]),
                                Row(@"Valeur", [_data moneyString:p->value]), Row(@"Valeur de vente", [_data moneyString:p->sale_value]),
-                               Row(@"Salaire", p->club >= 0 ? [_data moneyString:p->wage] : @"–"),
+                               Row(@"Salaire", p->club >= 0 ? [_data wageString:p->wage] : @"–"),
                                Row(@"Fin de contrat", [FMData stringFromDate:p->contract_end]) ]];
     return Layout(@[
         @[ Section(@"Identité", ident),
@@ -640,8 +656,8 @@ static NSArray *StaffRows(const fm_person *p, const uint8_t *offs, NSString *con
     }
     capacity = c->capacity ? [NSString stringWithFormat:@"%@%@", Num(c->capacity),
                                                         c->seats == c->capacity ? @", toutes assises" : @""] : @"";
-    wageBudget = c->has_finances ? [NSString stringWithFormat:@"%@ / semaine (dont subvention jeunes : %@)",
-                                                              [data moneyString:c->wage_budget], [data moneyString:c->youth_grant]] : @"–";
+    wageBudget = c->has_finances ? [NSString stringWithFormat:@"%@ (dont subvention jeunes : %@)",
+                                                              [data wageString:c->wage_budget], [data moneyString:[data wagePounds:c->youth_grant]]] : @"–";
 
     w = [DetailWindow alloc];
     w->_data = data; /* utilisé par les constructeurs d'onglets avant init */
@@ -673,8 +689,8 @@ static NSArray *StaffRows(const fm_person *p, const uint8_t *offs, NSString *con
                                  Row(@"Solde", c->has_finances ? [data moneyString:c->balance] : @"–") ]),
                              Section(@"Salaires", @[
                                  Row(@"Budget salaires", wageBudget),
-                                 Row(@"Masse salariale actuelle", [[data moneyString:wages] stringByAppendingString:@" / semaine"]),
-                                 Row(@"Différence", c->has_finances ? [[data moneyString:c->wage_budget - wages] stringByAppendingString:@" / semaine"] : @"–") ]),
+                                 Row(@"Masse salariale actuelle", [data wageString:wages]),
+                                 Row(@"Différence", c->has_finances ? [data wageString:c->wage_budget - wages] : @"–") ]),
                              Section(@"Maillots", kits) ] ], 600) ]
                      ]
                   buttons:@[ @[ @"Voir l'effectif et le staff", @"showSquad:" ],

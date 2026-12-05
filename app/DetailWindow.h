@@ -7,6 +7,8 @@
 + (DetailWindow *)showPerson:(size_t)idx data:(FMData *)data;
 + (DetailWindow *)showClub:(size_t)idx data:(FMData *)data;
 - (void)selectTab:(NSInteger)tab;
+/* Reconstruit les fiches ouvertes avec la partie rechargée (préférences modifiées) */
++ (void)reloadAllWithData:(FMData *)data;
 
 @end
 

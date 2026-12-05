@@ -520,8 +520,12 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
             [self moneyFormatter].positiveSuffix = [@" " stringByAppendingString:d.currencySymbol];
             [self moneyFormatter].negativeSuffix = [@" " stringByAppendingString:d.currencySymbol];
             self.window.title = path.lastPathComponent; /* nom de la sauvegarde, à gauche de la barre */
-            for (k = 0; k < LIST_COUNT; k++)
+            for (k = 0; k < LIST_COUNT; k++) {
+                /* unité des salaires (préférence wagePerMonth) dans la bulle d'en-tête */
+                [self->_tables[k] tableColumnWithIdentifier:@"wage"].headerToolTip = [@"Salaire / " stringByAppendingString:d.wageUnit];
+                [self->_tables[k] tableColumnWithIdentifier:@"wageBudget"].headerToolTip = [@"Budget salaires / " stringByAppendingString:d.wageUnit];
                 [self refresh:k];
+            }
             [self updateStatus];
             if (done)
                 done(YES);
@@ -610,7 +614,10 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
 - (void)prefsChanged:(NSNotification *)n
 {
     if (_data)
-        [self loadPath:_data.path completion:nil];
+        [self loadPath:_data.path completion:^(BOOL ok) {
+            if (ok) /* fiches ouvertes : mêmes index dans la partie rechargée */
+                [DetailWindow reloadAllWithData:self->_data];
+        }];
 }
 
 /* ---- Ma shortlist (SPEC 3ter, 3.12) ---- */
@@ -735,8 +742,11 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
 - (void)chooseShortlist:(BOOL)replace
 {
     NSOpenPanel *p = [NSOpenPanel openPanel];
+    NSString *folder = [[NSUserDefaults standardUserDefaults] stringForKey:@"shortlistsFolder"];
     p.allowedFileTypes = @[ @"slf" ];
     p.message = replace ? @"La shortlist choisie remplacera « Ma shortlist »." : @"La shortlist choisie sera ajoutée à « Ma shortlist ».";
+    if (folder)
+        p.directoryURL = [NSURL fileURLWithPath:folder];
     [p beginSheetModalForWindow:self.window completionHandler:^(NSInteger r) {
         if (r == NSFileHandlingPanelOKButton && [self readShortlist:p.URL.path replace:replace] && !self->_onlyShortlist)
             [self toggleShortlist:nil];
@@ -757,8 +767,11 @@ static NSString *const ListNames[LIST_COUNT] = { @"joueurs", @"membres du staff"
 - (void)saveUIDs:(NSArray *)list name:(NSString *)name
 {
     NSSavePanel *p = [NSSavePanel savePanel];
+    NSString *folder = [[NSUserDefaults standardUserDefaults] stringForKey:@"shortlistsFolder"];
     p.allowedFileTypes = @[ @"slf" ];
     p.nameFieldStringValue = name;
+    if (folder)
+        p.directoryURL = [NSURL fileURLWithPath:folder];
     [p beginSheetModalForWindow:self.window completionHandler:^(NSInteger r) {
         NSUInteger i, n = list.count;
         uint32_t *uids;

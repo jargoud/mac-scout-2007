@@ -49,7 +49,8 @@ typedef struct {
     ADD(level, @"Potentiel (PA)", a->player.pa, b->player.pa, YES, NO);
     ADD(level, @"Âge", [data ageOf:a->birth].doubleValue, [data ageOf:b->birth].doubleValue, NO, NO);
     ADD(level, @"Valeur (milliers)", fm_money(a->value, data.rate) / 1000.0, fm_money(b->value, data.rate) / 1000.0, NO, NO);
-    ADD(level, @"Salaire / semaine", a->club >= 0 ? fm_money(a->wage, data.rate) : 0, b->club >= 0 ? fm_money(b->wage, data.rate) : 0, NO, NO);
+    ADD(level, data.wagePerMonth ? @"Salaire / mois" : @"Salaire / semaine", a->club >= 0 ? fm_money([data wagePounds:a->wage], data.rate) : 0,
+        b->club >= 0 ? fm_money([data wagePounds:b->wage], data.rate) : 0, NO, NO);
     fm_player_ratings(a, data.rtn, ga);
     fm_player_ratings(b, data.rtn, gb);
     for (k = 0; k < FM_RT_COUNT; k++)

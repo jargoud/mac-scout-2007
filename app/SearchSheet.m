@@ -211,7 +211,7 @@ static NSString *const PosNames[FM_POS_COUNT] = { @"GK", @"SW", @"FR", @"DL", @"
               items:@[ @"Indifférent", @"Indispensable", @"Important", @"Rotation", @"Remplaçant", @"Espoir", @"Jeune intéressant", @"Pas désiré" ]];
         [self range:@"Valeur" key:@"value" unit:data.currencySymbol];
         [self range:@"Valeur de vente" key:@"sale" unit:data.currencySymbol];
-        [self range:@"Salaire / semaine" key:@"wage" unit:data.currencySymbol];
+        [self range:[@"Salaire / " stringByAppendingString:data.wageUnit] key:@"wage" unit:data.currencySymbol];
         [self note:@"Non disponibles faute de décodage : région, ressortissant UE, regen, sélections et buts, division, clauses de libération, statut de transfert."];
         [self endTab:@"Contrat" in:tabs];
     } else if (list == LIST_STAFF) {
@@ -229,7 +229,7 @@ static NSString *const PosNames[FM_POS_COUNT] = { @"GK", @"SW", @"FR", @"DL", @"
         [self popup:@"Pays du club" key:@"country" items:nations];
         [self popup:@"Poste" key:@"job" items:[@[ @"Tous" ] arrayByAddingObjectsFromArray:_jobs]];
         [self popup:@"Type de contrat" key:@"contract" items:[NSArray arrayWithObjects:contract count:6]];
-        [self range:@"Salaire / semaine" key:@"wage" unit:data.currencySymbol];
+        [self range:[@"Salaire / " stringByAppendingString:data.wageUnit] key:@"wage" unit:data.currencySymbol];
         [self range:@"Niveau actuel (CA)" key:@"ca" unit:@""];
         [self range:@"Potentiel (PA)" key:@"pa" unit:@""];
         [self range:@"Meilleure note" key:@"best" unit:@"%"];
@@ -260,7 +260,7 @@ static NSString *const PosNames[FM_POS_COUNT] = { @"GK", @"SW", @"FR", @"DL", @"
         [self startTab];
         [self range:@"Solde" key:@"balance" unit:data.currencySymbol];
         [self range:@"Budget transferts restant" key:@"transfer" unit:data.currencySymbol];
-        [self range:@"Budget salaires" key:@"wageBudget" unit:data.currencySymbol];
+        [self range:[@"Budget salaires / " stringByAppendingString:data.wageUnit] key:@"wageBudget" unit:data.currencySymbol];
         [self note:@"Solde et budget salaires ne sont connus que pour les clubs aux finances détaillées."];
         [self endTab:@"Finances" in:tabs];
     }
@@ -414,7 +414,7 @@ static NSString *const PosNames[FM_POS_COUNT] = { @"GK", @"SW", @"FR", @"DL", @"
                 return NO;
             if ((balMin || balMax || wbMin || wbMax) &&
                 (!c->has_finances || !InRange(fm_money(c->balance, rate), balMin, balMax) ||
-                 !InRange(fm_money(c->wage_budget, rate), wbMin, wbMax)))
+                 !InRange(fm_money([data wagePounds:c->wage_budget], rate), wbMin, wbMax)))
                 return NO;
             return YES;
         };
@@ -433,7 +433,7 @@ static NSString *const PosNames[FM_POS_COUNT] = { @"GK", @"SW", @"FR", @"DL", @"
             return country < 0 || (club >= 0 && db->clubs[club].nation == country);
         };
         BOOL (^moneyOK)(const fm_person *, NSNumber *, NSNumber *) = ^BOOL(const fm_person *p, NSNumber *mn, NSNumber *mx) {
-            return (!mn && !mx) || (p->club >= 0 && InRange(fm_money(p->wage, rate), mn, mx));
+            return (!mn && !mx) || (p->club >= 0 && InRange(fm_money([data wagePounds:p->wage], rate), mn, mx));
         };
 
         if (_list == LIST_STAFF) {

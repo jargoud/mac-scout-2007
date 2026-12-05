@@ -135,6 +135,21 @@ static NSString *Positions(const fm_person *p)
     return [NSString stringWithFormat:@"%@ %@", [f stringFromNumber:@(fm_money(pounds, _rate))], _currencySymbol];
 }
 
+- (int64_t)wagePounds:(int64_t)poundsPerWeek
+{
+    return _wagePerMonth ? poundsPerWeek * 52 / 12 : poundsPerWeek;
+}
+
+- (NSString *)wageString:(int64_t)poundsPerWeek
+{
+    return [NSString stringWithFormat:@"%@ / %@", [self moneyString:[self wagePounds:poundsPerWeek]], [self wageUnit]];
+}
+
+- (NSString *)wageUnit
+{
+    return _wagePerMonth ? @"mois" : @"semaine";
+}
+
 - (void)dealloc
 {
     fm_db_free(_db);
@@ -174,7 +189,7 @@ static NSString *Positions(const fm_person *p)
     r[@"nation"] = [self nationName:p->nation];
     r[@"club"] = [self clubName:club];
     if (p->club >= 0) {
-        r[@"wage"] = [self money:p->wage];
+        r[@"wage"] = [self money:[self wagePounds:p->wage]];
         [r setValue:Date(p->contract_end) forKey:@"contractEnd"];
     }
     return r;
@@ -226,6 +241,7 @@ static double BestRating(const fm_person *p, const fm_rtn *rtn)
         return nil;
     }
     d->_path = [path copy];
+    d->_wagePerMonth = [def boolForKey:@"wagePerMonth"];
     if (langDB.length && fm_langdb_apply(d->_db, langDB.fileSystemRepresentation, lang) != FM_OK)
         NSLog(@"lang_db.dat non appliqué : %@", langDB);
 
@@ -281,7 +297,7 @@ static double BestRating(const fm_person *p, const fm_rtn *rtn)
         r[@"transferRemaining"] = [d money:c->transfer_remaining];
         if (c->has_finances) {
             r[@"balance"] = [d money:c->balance];
-            r[@"wageBudget"] = [d money:c->wage_budget];
+            r[@"wageBudget"] = [d money:[d wagePounds:c->wage_budget]];
         }
         [clubs addObject:r];
     }

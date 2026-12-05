@@ -3,8 +3,8 @@
 NSString *const FMPrefsChangedNotification = @"FMPrefsChanged";
 
 @implementation Preferences {
-    NSTextField *_saves, *_langDB;
-    NSPopUpButton *_nameLang, *_currency;
+    NSTextField *_saves, *_shortlists, *_langDB;
+    NSPopUpButton *_nameLang, *_currency, *_wage;
 }
 
 static NSTextField *Label(NSString *s, NSRect r, BOOL right)
@@ -33,7 +33,7 @@ static NSTextField *Label(NSString *s, NSRect r, BOOL right)
 
 - (instancetype)init
 {
-    NSWindow *w = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 620, 230)
+    NSWindow *w = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 620, 310)
                                               styleMask:NSTitledWindowMask | NSClosableWindowMask
                                                 backing:NSBackingStoreBuffered
                                                   defer:NO];
@@ -43,27 +43,40 @@ static NSTextField *Label(NSString *s, NSRect r, BOOL right)
     self = [super initWithWindow:w];
     w.title = @"Préférences";
 
-    [c addSubview:Label(@"Dossier des sauvegardes :", NSMakeRect(10, 188, 180, 17), YES)];
-    _saves = Label(@"", NSMakeRect(196, 188, 290, 17), NO);
+    [c addSubview:Label(@"Dossier des sauvegardes :", NSMakeRect(10, 268, 180, 17), YES)];
+    _saves = Label(@"", NSMakeRect(196, 268, 290, 17), NO);
     [c addSubview:_saves];
-    [self button:@"Choisir…" frame:NSMakeRect(490, 180, 120, 32) action:@selector(chooseSaves:)];
+    [self button:@"Choisir…" frame:NSMakeRect(490, 260, 120, 32) action:@selector(chooseSaves:)];
 
-    [c addSubview:Label(@"Base de langues :", NSMakeRect(10, 148, 180, 17), YES)];
-    _langDB = Label(@"", NSMakeRect(196, 148, 290, 17), NO);
+    [c addSubview:Label(@"Dossier des shortlists :", NSMakeRect(10, 228, 180, 17), YES)];
+    _shortlists = Label(@"", NSMakeRect(196, 228, 290, 17), NO);
+    [c addSubview:_shortlists];
+    [self button:@"Choisir…" frame:NSMakeRect(490, 220, 120, 32) action:@selector(chooseShortlists:)];
+
+    [c addSubview:Label(@"Base de langues :", NSMakeRect(10, 188, 180, 17), YES)];
+    _langDB = Label(@"", NSMakeRect(196, 188, 290, 17), NO);
     [c addSubview:_langDB];
-    [self button:@"Choisir…" frame:NSMakeRect(490, 140, 120, 32) action:@selector(chooseLangDB:)];
+    [self button:@"Choisir…" frame:NSMakeRect(490, 180, 120, 32) action:@selector(chooseLangDB:)];
 
-    [c addSubview:Label(@"Langue des noms :", NSMakeRect(10, 108, 180, 17), YES)];
-    _nameLang = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(194, 102, 220, 26) pullsDown:NO];
+    [c addSubview:Label(@"Langue des noms :", NSMakeRect(10, 148, 180, 17), YES)];
+    _nameLang = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(194, 142, 220, 26) pullsDown:NO];
     _nameLang.target = self;
     _nameLang.action = @selector(nameLangChanged:);
     [c addSubview:_nameLang];
 
-    [c addSubview:Label(@"Devise :", NSMakeRect(10, 68, 180, 17), YES)];
-    _currency = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(194, 62, 300, 26) pullsDown:NO];
+    [c addSubview:Label(@"Devise :", NSMakeRect(10, 108, 180, 17), YES)];
+    _currency = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(194, 102, 300, 26) pullsDown:NO];
     _currency.target = self;
     _currency.action = @selector(currencyChanged:);
     [c addSubview:_currency];
+
+    /* salaires du jeu en livres par semaine ; au mois : × 52 / 12 */
+    [c addSubview:Label(@"Salaire :", NSMakeRect(10, 68, 180, 17), YES)];
+    _wage = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(194, 62, 220, 26) pullsDown:NO];
+    [_wage addItemsWithTitles:@[ @"Par semaine", @"Par mois" ]];
+    _wage.target = self;
+    _wage.action = @selector(wageChanged:);
+    [c addSubview:_wage];
 
     note = Label(@"Les noms de clubs et de nations viennent de lang_db.dat (dossier data du jeu). "
                  @"Un changement recharge la partie en cours.", NSMakeRect(20, 14, 580, 32), NO);
@@ -116,6 +129,8 @@ static NSTextField *Label(NSString *s, NSRect r, BOOL right)
     size_t i;
 
     _saves.stringValue = [def stringForKey:@"savesFolder"] ?: @"Non défini";
+    _shortlists.stringValue = [def stringForKey:@"shortlistsFolder"] ?: @"Non défini";
+    [_wage selectItemAtIndex:[def boolForKey:@"wagePerMonth"] ? 1 : 0];
     [self fillLanguages];
     [_currency removeAllItems];
     if (!data) {
@@ -161,6 +176,19 @@ static NSTextField *Label(NSString *s, NSRect r, BOOL right)
     }];
 }
 
+- (void)chooseShortlists:(id)sender
+{
+    NSOpenPanel *p = [NSOpenPanel openPanel];
+    p.canChooseDirectories = YES;
+    p.canChooseFiles = NO;
+    [p beginSheetModalForWindow:self.window completionHandler:^(NSInteger r) {
+        if (r != NSFileHandlingPanelOKButton)
+            return;
+        [[NSUserDefaults standardUserDefaults] setObject:p.URL.path forKey:@"shortlistsFolder"];
+        self->_shortlists.stringValue = p.URL.path;
+    }];
+}
+
 - (void)chooseLangDB:(id)sender
 {
     NSOpenPanel *p = [NSOpenPanel openPanel];
@@ -184,6 +212,12 @@ static NSTextField *Label(NSString *s, NSRect r, BOOL right)
 - (void)currencyChanged:(id)sender
 {
     [[NSUserDefaults standardUserDefaults] setInteger:_currency.selectedTag forKey:@"currencyUID"];
+    [self changed];
+}
+
+- (void)wageChanged:(id)sender
+{
+    [[NSUserDefaults standardUserDefaults] setBool:_wage.indexOfSelectedItem == 1 forKey:@"wagePerMonth"];
     [self changed];
 }
 
