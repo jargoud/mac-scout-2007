@@ -11,6 +11,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Num
 - Fiche joueur : ligne « Nom complet » (prénom et nom) quand le nom usuel est différent, et ligne « Prêté à » (club d'accueil) dans le contrat d'un joueur prêté.
 - Fiche joueur et staff, onglet « Transfert » : ligne « Engagé avec » (club rejoint plus tard après un transfert ou un pré-contrat conclu), y compris pour un joueur sans contrat.
 - Liste des joueurs : joueurs prêtés écrits en bleu, en orange quand le prêt concerne mon club (prêté par lui ou à lui) ; l'info-bulle de la ligne indique les deux clubs.
+- Fiche joueur : attributs, traits de personnalité et notes (générales et par poste) colorés du rouge (mauvais) au vert (bon) en passant par l'orange ; la valeur reste écrite.
 
 ## [1.1.1] - 2026-11-28
 

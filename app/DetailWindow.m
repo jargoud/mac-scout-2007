@@ -47,12 +47,31 @@ static NSArray *Row(NSString *label, id value)
     return @[ label, value ?: @"" ];
 }
 
+/* Dégradé rouge (t = 0) → orange (0,5) → vert (1) ; teintes moyennes, lisibles sur fond clair comme sombre */
+static NSColor *RatingColor(double t)
+{
+    static const CGFloat c[3][3] = { { 0.86, 0.24, 0.20 }, { 0.92, 0.55, 0.10 }, { 0.22, 0.66, 0.28 } };
+    int i;
+    t = MIN(MAX(t, 0), 1) * 2;
+    i = t < 1 ? 0 : 1;
+    t -= i;
+    return [NSColor colorWithCalibratedRed:c[i][0] + (c[i + 1][0] - c[i][0]) * t green:c[i][1] + (c[i + 1][1] - c[i][1]) * t
+                                      blue:c[i][2] + (c[i + 1][2] - c[i][2]) * t alpha:1];
+}
+
+/* ligne dont la valeur est colorée selon t (0 = mauvais, 1 = bon) ; la valeur reste écrite */
+static NSArray *ColorRow(NSString *label, NSString *value, double t)
+{
+    return @[ label, value ?: @"", RatingColor(t) ];
+}
+
 static NSArray *Section(NSString *title, NSArray *rows)
 {
     return @[ title, rows ];
 }
 
-/* columns : tableau de colonnes ; colonne = tableau de sections ; valeur = NSString ou NSView */
+/* columns : tableau de colonnes ; colonne = tableau de sections ; valeur = NSString ou NSView,
+   3e élément facultatif : couleur de la valeur texte (ColorRow) */
 static NSView *Layout(NSArray *columns, CGFloat colW)
 {
     FMFlippedView *v = [[FMFlippedView alloc] initWithFrame:NSZeroRect];
@@ -86,6 +105,8 @@ static NSView *Layout(NSArray *columns, CGFloat colW)
                     t.frame = NSMakeRect(x - 2 + start, y, colW - start + 4, 17);
                     if (t.cell.cellSize.width > t.frame.size.width)
                         t.toolTip = row[1];
+                    if (row.count > 2)
+                        t.textColor = row[2];
                     [v addSubview:t];
                     y += 19;
                 }
@@ -381,8 +402,11 @@ static NSArray *AttrRows(const fm_person *p, const uint8_t *offs, NSString *cons
 {
     NSMutableArray *rows = [NSMutableArray array];
     int k;
-    for (k = 0; k < n; k++)
-        [rows addObject:Row(labels[k], A20(p->attr[offs[k] - 0x1E]))];
+    for (k = 0; k < n; k++) {
+        /* 1 à 20 → t = (v − 1) / 19, inversé pour les attributs où une valeur basse est meilleure */
+        double t = (FMAttr20(p->attr[offs[k] - 0x1E]) - 1) / 19.0;
+        [rows addObject:ColorRow(labels[k], A20(p->attr[offs[k] - 0x1E]), FMAttrLowerIsBetter(offs[k]) ? 1 - t : t)];
+    }
     return rows;
 }
 
@@ -391,12 +415,16 @@ static NSArray *Group(const fm_person *p, int g)
     return AttrRows(p, FMAttrGroups[g].off, FMAttrGroups[g].labels, FMAttrGroups[g].count);
 }
 
-static NSArray *TraitRows(const fm_person *p)
+/* color : valeurs colorées (fiche joueur) ; 1 à 20, plus haut = mieux sauf la controverse (7), comme la comparaison */
+static NSArray *TraitRows(const fm_person *p, BOOL color)
 {
     NSMutableArray *rows = [NSMutableArray array];
     int k;
-    for (k = 0; k < 8; k++)
-        [rows addObject:Row(FMTraitLabels[k], [NSString stringWithFormat:@"%u", p->personality[k]])];
+    for (k = 0; k < 8; k++) {
+        NSString *v = [NSString stringWithFormat:@"%u", p->personality[k]];
+        double t = (p->personality[k] - 1) / 19.0;
+        [rows addObject:color ? ColorRow(FMTraitLabels[k], v, k != 7 ? t : 1 - t) : Row(FMTraitLabels[k], v)];
+    }
     return rows;
 }
 
@@ -450,7 +478,7 @@ static NSArray *TraitRows(const fm_person *p)
            Section(@"Réputation", @[ Row(@"Nationale", Num(p->player.rep_home)), Row(@"Actuelle", Num(p->player.rep_current)),
                                      Row(@"Mondiale", Num(p->player.rep_world)) ]) ],
         @[ Section(@"Gardien", Group(p, FM_GROUP_GK)) ],
-        @[ Section(@"Mental", Group(p, FM_GROUP_MENTAL)), Section(@"Traits", TraitRows(p)) ],
+        @[ Section(@"Mental", Group(p, FM_GROUP_MENTAL)), Section(@"Traits", TraitRows(p, YES)) ],
         @[ Section(@"Physique", Group(p, FM_GROUP_PHYS)), Section(@"Cachés", Group(p, FM_GROUP_HIDDEN)) ]
     ], 190);
 }
@@ -479,20 +507,28 @@ static NSArray *TraitRows(const fm_person *p)
     return list;
 }
 
+/* Note en % colorée. Théoriquement 0 à 100, mais sur une partie réelle (Espagne.fm, 14 893 joueurs) la meilleure
+   note par joueur va de 28 à 93, 98 % entre 37 et 74 : dégradé étalé sur 30 → 80 (borné), les postes non
+   familiers (notes divisées par deux, 15 à 25) restent en rouge. */
+static NSArray *RatingRow(NSString *label, double v)
+{
+    return ColorRow(label, Rating(v), (v - 30) / 50);
+}
+
 - (NSView *)playerRatings:(const fm_person *)p general:(const double *)g
 {
     NSMutableArray *gen = [NSMutableArray array], *pos = [NSMutableArray array];
     int k;
     for (k = 0; k < FM_RT_COUNT; k++)
-        [gen addObject:Row(RowNames[k], Rating(g[k]))];
+        [gen addObject:RatingRow(RowNames[k], g[k])];
     for (k = 0; k < FM_POS_COUNT; k++) {
         if (fm_pos_rating_row[k] < 0)
             continue;
         if (k == FM_POS_ST) { /* SPEC 3.7 : ST → FS et TS */
-            [pos addObject:Row(@"ST (FS)", Rating(fm_position_rating(g[FM_RT_FS], p->pos[k])))];
-            [pos addObject:Row(@"ST (TS)", Rating(fm_position_rating(g[FM_RT_TS], p->pos[k])))];
+            [pos addObject:RatingRow(@"ST (FS)", fm_position_rating(g[FM_RT_FS], p->pos[k]))];
+            [pos addObject:RatingRow(@"ST (TS)", fm_position_rating(g[FM_RT_TS], p->pos[k]))];
         } else {
-            [pos addObject:Row(PosNames[k], Rating(fm_position_rating(g[fm_pos_rating_row[k]], p->pos[k])))];
+            [pos addObject:RatingRow(PosNames[k], fm_position_rating(g[fm_pos_rating_row[k]], p->pos[k]))];
         }
     }
     return Layout(@[ @[ Section(@"Notes générales (%)", gen) ], @[ Section(@"Notes par poste (%)", pos) ] ], 180);
@@ -560,7 +596,7 @@ static NSArray *StaffRows(const fm_person *p, const uint8_t *offs, NSString *con
                                          @"Ancien : entraînement des joueurs de champ" };
     return Layout(@[ @[ Section(@"Préférences tactiques", StaffRows(p, tac, tacL, 14)) ],
                      @[ Section(@"Président", StaffRows(p, chair, chairL, 4)), Section(@"Autres", StaffRows(p, other, otherL, 6)) ],
-                     @[ Section(@"Traits", TraitRows(p)) ] ], 230);
+                     @[ Section(@"Traits", TraitRows(p, NO)) ] ], 230);
 }
 
 + (DetailWindow *)showPerson:(size_t)idx data:(FMData *)data
