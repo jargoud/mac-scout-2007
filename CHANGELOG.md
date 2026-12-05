@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [1.3.1] - 2026-12-05
+
+### Corrigé
+
+- Shortlists `.slf` enregistrées : elles portent l'identifiant de la partie chargée, lu dans la sauvegarde. Le jeu les importait vides quand la partie était différente de celle qui avait servi à l'analyse du format.
+- Enregistrer une shortlist demande maintenant de charger d'abord la sauvegarde de la partie.
+
 ## [1.3.0] - 2026-12-05
 
 ### Ajouté
