@@ -52,12 +52,13 @@ Les tests comparent le cœur aux valeurs relevées dans l'application d'origine,
 
 ## Utilisation
 
-1. Préférences (⌘,) : choisir `lang_db.dat` pour avoir les noms de clubs et de nations en français, et la devise.
+1. Préférences (⌘,) : choisir `lang_db.dat` pour avoir les noms de clubs et de nations en français, la devise, les dossiers des sauvegardes et des shortlists, et l'affichage des salaires par semaine ou par mois.
 2. Fichier > Charger une partie (⌘O) : ouvrir une sauvegarde `.fm`.
 3. Listes Joueurs, Staff, Clubs (⌘1 à ⌘3), tri par colonne, clic droit sur l'en-tête pour choisir les colonnes, double-clic pour la fiche.
 4. Recherche avancée (⇧⌘F), « Tout afficher » pour retirer le filtre.
 5. Menu Shortlist : ma shortlist, ouverture, import et enregistrement de fichiers `.slf` FM.
 6. Mon club : sur la fiche d'un club, « Définir comme mon club », puis bouton « Mon club » de la barre d'outils pour n'afficher que ses joueurs, son staff ou sa ligne dans la liste Clubs (bouton grisé tant qu'aucun club n'est défini).
+   Dans la liste des joueurs, les joueurs prêtés sont écrits en bleu, en orange quand le prêt concerne mon club ; l'info-bulle indique les deux clubs.
 7. Fichier > Exporter la liste (⌘E) en CSV, TXT ou HTML ; Éditeur de notes des joueurs (⇧⌘N) pour régler les poids `.rtn`.
 
 ## Organisation
