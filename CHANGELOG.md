@@ -2,7 +2,7 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.2.0] - 2026-12-05
 
 ### Ajouté
 
@@ -12,6 +12,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Num
 - Fiche joueur et staff, onglet « Transfert » : ligne « Engagé avec » (club rejoint plus tard après un transfert ou un pré-contrat conclu), y compris pour un joueur sans contrat.
 - Liste des joueurs : joueurs prêtés écrits en bleu, en orange quand le prêt concerne mon club (prêté par lui ou à lui) ; l'info-bulle de la ligne indique les deux clubs.
 - Fiche joueur : attributs, traits de personnalité et notes (générales et par poste) colorés du rouge (mauvais) au vert (bon) en passant par l'orange ; la valeur reste écrite.
+
+### Modifié
+
+- Fiches : une valeur trop longue ne chevauche plus son libellé ; elle est tronquée et son texte entier s'affiche en info-bulle.
+
+### Corrigé
+
+- Fiches ouvertes : elles sont reconstruites après un changement de préférence (devise, langue des noms, unité des salaires) au lieu de garder l'ancien affichage.
 
 ## [1.1.1] - 2026-11-28
 

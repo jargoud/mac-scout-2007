@@ -425,7 +425,7 @@ Vérifié sur `references/shortlist.slf` (nom « jdjd ») : 4 929 octets = 0x12 
 - **Export** de la liste courante en CSV, TXT ou HTML.
 - **Comparaison** de deux joueurs côte à côte : attributs et notes.
 - **Éditeur de notes** : 11 postes × 64 poids, chargement et enregistrement de `.rtn` au format d'origine, bouton « valeurs par défaut ».
-- **Préférences** : dossier des sauvegardes, `lang_db.dat` et langue des noms, devise. Interface en français seulement (décision du 12/11) : pas de choix de langue de l'interface.
+- **Préférences** : dossiers des sauvegardes et des shortlists, `lang_db.dat` et langue des noms, devise, salaires par semaine ou par mois. Interface en français seulement (décision du 12/11) : pas de choix de langue de l'interface.
 - **Marquage des suspendus** : conservé (simple indicateur dans la liste).
 
 ## 4. Ressources de l'original
